@@ -2,7 +2,7 @@
    - App files are cached on install and refreshed in the background.
    - Voice files (voices/, vendor/piper/) are cached by the app itself in "vachak-voices-v1";
      this worker only serves them from there when present, so nothing is stored twice. */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const SHELL = 'vachak-shell-' + VERSION;
 const PRECACHE = [
   './', 'index.html', 'manifest.webmanifest',
@@ -12,7 +12,7 @@ const PRECACHE = [
   'vendor/fonts/tiro-devanagari-hindi-latin-ext-400-normal.woff2',
   'vendor/fonts/hanken-grotesk-latin-wght-normal.woff2',
   'vendor/fonts/hanken-grotesk-latin-ext-wght-normal.woff2',
-  'vendor/pdfjs/pdf.min.js', 'vendor/pdfjs/pdf.worker.min.js',
+  'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.png'
 ];
 self.addEventListener('install', (e) => {

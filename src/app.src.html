@@ -618,10 +618,11 @@ var S = {
   rate: store.get('rate', 0.9), gap: store.get('gap', 350), lang: store.get('lang', 'auto'), repair: store.get('repair', 'auto'),
   font: store.get('font', 1.4), mode: store.get('mode', 'system'), palette: store.get('palette', 'mayur'), engine: store.get('engine', null),
   ui: store.get('ui', 'auto'), player: store.get('player', 'compact'), rail: store.get('rail', 'open'), pVoiceHi: store.get('pVoiceHi', ''), pVoiceEn: store.get('pVoiceEn', ''),
-  voiceHi: store.get('voiceHi', ''), voiceEn: store.get('voiceEn', ''), gKey: store.get('gKey', ''),
-  gVoiceHi: store.get('gVoiceHi', 'hi-IN-Neural2-A'), gVoiceEn: store.get('gVoiceEn', 'en-IN-Neural2-A'), auto: store.get('auto', true), lock: store.get('lock', false)
+  voiceHi: store.get('voiceHi', ''), voiceEn: store.get('voiceEn', ''), auto: store.get('auto', true), lock: store.get('lock', false)
 };
 function save(k) { store.set(k, S[k]); }
+/* The optional Google Cloud voice was removed. Wipe anything an earlier version left in this browser. */
+(function () { try { ['gKey', 'gVoiceHi', 'gVoiceEn'].forEach(function (k) { localStorage.removeItem('vachak.' + k); }); } catch (e) {} if (S.engine === 'google') { S.engine = null; save('engine'); } })();
 
 /* ---------- small helpers ---------- */
 var toastT;
@@ -863,6 +864,13 @@ function renderText() {
 }
 
 var renderTask = null, ovs = [];
+/* PDF space to screen space. Newer PDF.js removed viewport.convertToViewportRectangle, so apply the viewport matrix directly. */
+function vpRect(vp, r) {
+  if (!vp.transform) return vp.convertToViewportRectangle(r);
+  var t = vp.transform;
+  function pt(x, y) { return [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]]; }
+  var a = pt(r[0], r[1]), b = pt(r[2], r[3]); return [a[0], a[1], b[0], b[1]];
+}
 async function renderPageView() {
   var m = P.model;
   if (!m || DOC.kind !== 'pdf') return;
@@ -876,7 +884,7 @@ async function renderPageView() {
   wrap.appendChild(cv);
   ovs = [];
   m.lines.forEach(function (L, i) {
-    var r = vp.convertToViewportRectangle([L.x0, L.y - 0.28 * L.h, L.x1, L.y + 0.95 * L.h]);
+    var r = vpRect(vp, [L.x0, L.y - 0.28 * L.h, L.x1, L.y + 0.95 * L.h]);
     var d = document.createElement('div'); d.className = 'ov'; d.dataset.l = i;
     d.style.left = Math.min(r[0], r[2]) + 'px'; d.style.top = Math.min(r[1], r[3]) + 'px'; d.style.width = Math.abs(r[2] - r[0]) + 'px'; d.style.height = Math.abs(r[3] - r[1]) + 'px';
     wrap.appendChild(d); ovs.push(d);
@@ -911,7 +919,6 @@ var VB = { st: 'idle', stage: '', t0: 0, tick: null, wait: false, mb: 0 };
 var STAGE_TXT = { engine: 'Preparing the voice engine', voice: 'Loading the voice model', start: 'Warming up (first time only)', speak: 'Almost ready' };
 function activeVoiceName() {
   if (S.engine === 'pack') { var id = S.pVoiceHi; return id ? Pack.label(id).split(' (')[0] : ''; }
-  if (S.engine === 'google') return S.gVoiceHi || '';
   var v = S.voiceHi && window.speechSynthesis ? (speechSynthesis.getVoices() || []).filter(function (x) { return x.name === S.voiceHi; })[0] : null;
   return v ? v.name : '';
 }
@@ -923,8 +930,7 @@ function renderBadge() {
     else if (VB.st === 'error') { st = 'error'; txt = 'Natural voice failed. Tap to check'; }
     else if (S.pVoiceHi && Pack.isWarm(S.pVoiceHi)) { st = 'ready'; txt = 'Natural voice ready' + (nm ? ' · ' + nm : ''); }
     else { txt = 'Natural voice selected' + (nm ? ' · ' + nm : '') + ' · loads on play'; }
-  } else if (eng === 'google') { st = S.gKey ? 'ready' : 'error'; txt = S.gKey ? 'Google Cloud voice' : 'Google voice needs an API key'; }
-  else { var dn = ''; try { dn = activeVoiceName(); } catch (e) {} txt = 'Device voice' + (dn ? ' · ' + dn : ''); }
+  } else { var dn = ''; try { dn = activeVoiceName(); } catch (e) {} txt = 'Device voice' + (dn ? ' · ' + dn : ''); }
   el.tuneBtn.setAttribute('data-s', st); el.voiceBadge.setAttribute('data-s', st); el.voiceBadgeTxt.textContent = txt;
   var busy = VB.wait || VB.st === 'loading';
   el.playBtn.classList.toggle('busy', busy && P.playing); el.bufbar.hidden = !(busy && P.playing);
@@ -1047,7 +1053,7 @@ function streakDays() {
   while (act(d)) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
-function dayInfo(dt) { var o = ST.days[dayKey(dt)] || {}; return { pages: o.pages || 0, mins: Math.round((o.secs || 0) / 60) }; }
+function dayInfo(dt) { var o = ST.days[dayKey(dt)] || {}; return { pages: Math.max(0, Math.floor(+o.pages || 0)), mins: Math.max(0, Math.round((+o.secs || 0) / 60)) }; }
 function renderDay() {
   if (!el.dayCard) return;
   var t = dayInfo(), sk = streakDays();
@@ -1082,7 +1088,7 @@ function renderContinue() {
   el.contWrap.hidden = false;
   var can = l.kind === 'gita' || l.kind === 'book';
   var unit = l.kind === 'gita' ? 'Chapter' : 'Page';
-  el.contCard.innerHTML = '<div class="doc-title">' + esc(l.title) + '</div><div class="doc-meta">' + unit + ' ' + l.p + ' of ' + l.n + (can ? '' : ' · open the PDF again to continue') + '</div>' + (can ? '<div class="chip-row"><button type="button" class="btn" id="contGo">Continue</button></div>' : '');
+  el.contCard.innerHTML = '<div class="doc-title">' + esc(l.title) + '</div><div class="doc-meta">' + unit + ' ' + (+l.p || 0) + ' of ' + (+l.n || 0) + (can ? '' : ' · open the PDF again to continue') + '</div>' + (can ? '<div class="chip-row"><button type="button" class="btn" id="contGo">Continue</button></div>' : '');
   var b = $('#contGo'); if (b) b.onclick = async function () { closeRail(); if (l.kind === 'gita') await openGita(); else await openBook(l.id); play(); };
 }
 var PRON = store.get('pron', []);
@@ -1272,7 +1278,7 @@ var Pack = (function () {
 })();
 
 /* ---------- speaking ---------- */
-var audioEl = null, cloudCache = new Map();
+var audioEl = null;
 function sharedAudio() { if (!audioEl) { audioEl = new Audio(); audioEl.preservesPitch = true; audioEl.setAttribute('playsinline', ''); } return audioEl; }
 function unlockAudio() {
   var a = sharedAudio(); if (a.__unlocked) return; a.__unlocked = true;
@@ -1317,31 +1323,6 @@ function speakBrowser(text, kind, t) {
     next();
   });
 }
-async function cloudFetch(text, kind) {
-  var vk = kind === 'en' ? 'en' : 'hi', name = vk === 'en' ? S.gVoiceEn : S.gVoiceHi, lang = name.split('-').slice(0, 2).join('-');
-  var key = name + '|' + S.rate + '|' + text;
-  if (cloudCache.has(key)) return cloudCache.get(key);
-  var p = fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(S.gKey), {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input: { text: text }, voice: { languageCode: lang, name: name }, audioConfig: { audioEncoding: 'MP3', speakingRate: Math.max(0.5, Math.min(1.8, S.rate)) } })
-  }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || r.status); return j; }); })
-    .then(function (j) { var b = atob(j.audioContent), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' })); });
-  cloudCache.set(key, p);
-  if (cloudCache.size > 8) cloudCache.delete(cloudCache.keys().next().value);
-  p.catch(function () { cloudCache.delete(key); });
-  return p;
-}
-async function speakCloud(text, kind, t) {
-  var url = await cloudFetch(text, kind);
-  if (t !== P.token) return;
-  // warm the next sentence while this one plays
-  var nu = P.model && P.model.units[P.idx + 1]; if (nu && nu.ok) cloudFetch(nu.speech, unitKind(nu)).catch(function () {});
-  await new Promise(function (res, rej) {
-    var a = sharedAudio(); a.src = url; a.volume = sleepVol(); a.playbackRate = 1; a.onended = res; a.onerror = function () { rej(new Error('audio')); };
-    a.play().catch(rej);
-  });
-}
-
 async function speakPack(u, kind, t) {
   var vk = kind === 'en' ? 'en' : 'hi';
   await Pack.catalog(); Pack.defaults();
@@ -1370,14 +1351,6 @@ async function speakUnit(u, t) {
       if (t !== P.token) return;
       toast('Natural voice problem: ' + (e && e.message ? e.message : 'unknown') + ' Using this device\'s voice for now.', 6000);
       S.engine = 'browser'; checkVoiceQuality();
-    }
-  }
-  if (S.engine === 'google' && S.gKey) {
-    try { await speakCloud(u.speech, kind, t); return; }
-    catch (e) {
-      if (t !== P.token) return;
-      toast('Cloud voice failed (' + (e && e.message ? e.message : 'network') + '). Using this device\'s voice.', 5000);
-      S.engine = 'browser'; save('engine');
     }
   }
   await speakBrowser(u.speech, kind, t);
@@ -1496,12 +1469,30 @@ function setView(v) {
   store.set('view', v);
 }
 
+/* The PDF engine (PDF.js, an ES module) is loaded the first time a PDF is opened, so the app starts without it. */
+var MAX_PDF_BYTES = 400 * 1048576, pdfLibP = null;
+function loadPdfLib() {
+  if (!pdfLibP) pdfLibP = import(new URL(PATHS.pdfLib, document.baseURI).href).then(function (m) {
+    var lib = m.GlobalWorkerOptions ? m : m.default;
+    lib.GlobalWorkerOptions.workerSrc = new URL(PATHS.pdfWorker, document.baseURI).href;
+    return lib;
+  }).catch(function (e) { pdfLibP = null; throw e; });
+  return pdfLibP;
+}
+function looksLikePdf(buf) {
+  var n = Math.min(buf.byteLength, 1024), a = new Uint8Array(buf, 0, n), sig = [37, 80, 68, 70, 45];
+  for (var i = 0; i + sig.length <= n; i++) { var ok = true; for (var j = 0; j < sig.length; j++) if (a[i + j] !== sig[j]) { ok = false; break; } if (ok) return true; }
+  return false;
+}
 async function openPdf(file) {
-  if (!window.pdfjsLib) { toast('The PDF engine did not load. Check your connection and reload.', 6000); return; }
+  if (!file) return;
+  if (file.size > MAX_PDF_BYTES) { toast('That file is too large to open here (limit ' + Math.round(MAX_PDF_BYTES / 1048576) + ' MB).', 6000); return; }
+  var lib; try { lib = await loadPdfLib(); } catch (e) { console.error(e); toast('The PDF engine did not load. Check your connection and reload.', 6000); return; }
   resetDoc(); showLoading(true, 'Opening ' + file.name + '…', 4);
   try {
     var buf = await file.arrayBuffer();
-    var task = pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false });
+    if (!looksLikePdf(buf)) throw new Error('Not a PDF');
+    var task = lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, enableXfa: false, maxImageSize: 50e6, wasmUrl: new URL(PATHS.pdfWasm, document.baseURI).href });
     task.onProgress = function (p) { if (p && p.total) showLoading(true, 'Reading file…', Math.min(60, 60 * p.loaded / p.total)); };
     var pdf = await task.promise;
     var title = file.name.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ');
@@ -1594,9 +1585,7 @@ function swatchHTML() {
 function buildSettings() {
   el.panelTitle.textContent = 'Voice and reading';
   var eng = S.engine || 'browser', hasHi = voiceList('hi').length > 0;
-  var gHi = ['hi-IN-Neural2-A', 'hi-IN-Neural2-B', 'hi-IN-Neural2-C', 'hi-IN-Neural2-D', 'hi-IN-Wavenet-A', 'hi-IN-Wavenet-B', 'hi-IN-Wavenet-C', 'hi-IN-Wavenet-D'];
-  var gEn = ['en-IN-Neural2-A', 'en-IN-Neural2-B', 'en-IN-Neural2-C', 'en-IN-Neural2-D'];
-  var srcOpts = [['browser', 'This device']]; if (PATHS.pack) srcOpts.push(['pack', 'Natural pack']); srcOpts.push(['google', 'Google Cloud']);
+  var srcOpts = [['browser', 'This device']]; if (PATHS.pack) srcOpts.push(['pack', 'Natural pack']);
   var h = '';
   if (PATHS.pack && eng === 'browser' && voiceIsBasic()) h += '<div class="group"><div class="card"><div class="row"><b>Your device voice is basic.</b><span class="hint">Choose <b>Natural pack</b> below for a human-sounding neural voice that runs on your device and works offline. In Microsoft Edge you can also pick an “Online (Natural)” device voice.</span></div></div></div>';
   h += '<div class="group"><h3>Voice</h3>' +
@@ -1610,9 +1599,6 @@ function buildSettings() {
     '<div class="card"><div id="packStatus" role="status">Checking…</div><div class="meter" aria-hidden="true"><i id="packMeter"></i></div></div>' +
     '<div class="btn-row"><button class="btn primary" id="packInstall" type="button">Download for offline use</button><button class="btn" id="packRemove" type="button">Remove download</button></div>' +
     '<span class="hint">A neural voice that runs on this device. The first sentence may take a few seconds while it loads. After the one-time download it works without internet.</span></div>' +
-    '<div id="engGoogle"><div class="row"><label for="gKey">Google Cloud API key</label><input type="password" id="gKey" autocomplete="off" value="' + esc(S.gKey) + '" placeholder="Paste a Text-to-Speech API key"><span class="hint">Stored only in this browser. Needs the Cloud Text-to-Speech API enabled.</span></div>' +
-    '<div class="row"><label for="gHi">Hindi and Sanskrit voice</label><select class="select" id="gHi">' + gHi.map(function (v) { return '<option' + (v === S.gVoiceHi ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></div>' +
-    '<div class="row"><label for="gEn">English voice</label><select class="select" id="gEn">' + gEn.map(function (v) { return '<option' + (v === S.gVoiceEn ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></div></div>' +
     '<button class="btn" id="testV" type="button">Play a sample</button></div>';
   h += '<div class="group"><h3>Appearance</h3><div class="row"><span class="lab">Mode</span>' + seg('segMode', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], S.mode) + '</div>' +
     '<div class="row"><span class="lab">Interface style</span>' + seg('segUi', [['auto', 'Auto'], ['ios', 'iPhone'], ['android', 'Android'], ['windows', 'Windows'], ['mac', 'Mac']], S.ui) + '<span class="hint">Auto matches your device. Change it to preview the other styles.</span></div>' +
@@ -1635,7 +1621,7 @@ function buildSettings() {
   h += '<div class="group"><h3>Storage and data</h3><div class="row hint" id="stoInfo">Checking…</div><div class="btn-row"><button type="button" class="btn" id="clrData">Clear bookmarks, stats and history</button></div></div>';
   h += '<div class="group"><h3>Shortcuts</h3><div class="row hint">Space play or pause · ← → previous or next line · PageUp PageDown change page · [ ] speed · B bookmark · H highlight</div></div>';
   el.panelBody.innerHTML = h;
-  function showEng() { S.engine = S.engine || 'browser'; $('#engBrowser').style.display = S.engine === 'browser' ? '' : 'none'; $('#engPack').style.display = S.engine === 'pack' ? '' : 'none'; $('#engGoogle').style.display = S.engine === 'google' ? '' : 'none'; if (S.engine === 'pack') initPackUI(); }
+  function showEng() { S.engine = S.engine || 'browser'; $('#engBrowser').style.display = S.engine === 'browser' ? '' : 'none'; $('#engPack').style.display = S.engine === 'pack' ? '' : 'none'; if (S.engine === 'pack') initPackUI(); }
   showEng();
   function bindSeg(id, key, cb) { $(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; save(key); Array.prototype.forEach.call($(id).children, function (x) { x.setAttribute('aria-pressed', x === b); }); if (cb) cb(); }); }
   bindSeg('#segEngine', 'engine', function () { showEng(); checkVoiceQuality(); renderBadge(); maybeWarm(); }); bindSeg('#segLang', 'lang');
@@ -1650,9 +1636,6 @@ function buildSettings() {
   $('#autoAdv2').onchange = function (e) { S.auto = e.target.checked; save('auto'); el.autoAdv.checked = S.auto; };
   $('#vHi').onchange = function (e) { S.voiceHi = e.target.value; save('voiceHi'); };
   $('#vEn').onchange = function (e) { S.voiceEn = e.target.value; save('voiceEn'); };
-  $('#gHi').onchange = function (e) { S.gVoiceHi = e.target.value; save('gVoiceHi'); };
-  $('#gEn').onchange = function (e) { S.gVoiceEn = e.target.value; save('gVoiceEn'); };
-  $('#gKey').onchange = function (e) { S.gKey = e.target.value.trim(); save('gKey'); };
   $('#rate').oninput = function (e) { S.rate = +e.target.value; $('#rateV').textContent = S.rate.toFixed(2) + '×'; save('rate'); syncRate(); };
   $('#gap').oninput = function (e) { S.gap = +e.target.value; $('#gapV').textContent = S.gap + ' ms'; save('gap'); };
   $('#fsz').oninput = function (e) { S.font = +e.target.value; $('#fszV').textContent = S.font.toFixed(2) + ' rem'; save('font'); applyFont(); };
@@ -1783,7 +1766,6 @@ async function buildPop() {
   var eng = S.engine || 'browser', h = '<h2>Voice and speed</h2>';
   var bn = ''; try { bn = (window.speechSynthesis ? (speechSynthesis.getVoices() || []).filter(function (v) { return v.name === S.voiceHi; })[0] : null); bn = bn ? bn.name : ''; } catch (e) {}
   var rows = popOpt('browser', 'browser', 'Device voice', bn || 'Built into this phone or computer', eng === 'browser');
-  if (S.gKey) rows += popOpt('google', 'google', 'Google Cloud voice', 'Uses your API key', eng === 'google');
   var packRows = '';
   if (PATHS.pack) {
     try {
@@ -1825,7 +1807,7 @@ el.popBody.addEventListener('click', async function (e) {
   var sl = b.closest('#segSleep'); if (sl) { setSleep(b.dataset.v); buildPop(); return; }
   var r = b.closest('#segRate'); if (r) { el.rateSel.value = String(closestRate(+b.dataset.v)); el.rateSel.dispatchEvent(new Event('change')); Array.prototype.forEach.call(r.children, function (x) { x.setAttribute('aria-pressed', x === b); }); return; }
   var act = b.dataset.act; if (!act) return;
-  if (act === 'browser' || act === 'google') { S.engine = act; save('engine'); checkVoiceQuality(); renderBadge(); buildPop(); if (P.playing) { var i = P.idx; P.token++; P.playing = false; stopAudio(); P.idx = i; play(); } return; }
+  if (act === 'browser') { S.engine = act; save('engine'); checkVoiceQuality(); renderBadge(); buildPop(); if (P.playing) { var i = P.idx; P.token++; P.playing = false; stopAudio(); P.idx = i; play(); } return; }
   var kind = act.split('-')[1], id = b.dataset.id;
   if (b.querySelector('.dl')) {
     b.disabled = true; var pg = b.querySelector('.pg'), dl = b.querySelector('.dl');
@@ -1938,7 +1920,7 @@ function buildSaved() {
   if (!saved.length) h += '<div class="card"><div class="doc-meta">Nothing saved yet.</div></div>';
   var list = saved.map(function (x, n) { return [x, n]; }).reverse();
   list.forEach(function (r) {
-    var x = r[0]; h += '<div class="item" data-n="' + r[1] + '"><button type="button" class="tx" style="all:unset;flex:1;min-width:0;display:grid;gap:2px;cursor:pointer" data-go="' + r[1] + '"><b>' + esc(x.t) + '</b><small>' + (x.h ? 'Highlight' : 'Bookmark') + ' · ' + esc(x.d) + ' · ' + (x.kind === 'gita' ? 'Chapter ' : 'Page ') + x.p + '</small></button><button type="button" class="rm" data-rm="' + r[1] + '" aria-label="Remove">✕</button></div>';
+    var x = r[0]; h += '<div class="item" data-n="' + r[1] + '"><button type="button" class="tx" style="all:unset;flex:1;min-width:0;display:grid;gap:2px;cursor:pointer" data-go="' + r[1] + '"><b>' + esc(x.t) + '</b><small>' + (x.h ? 'Highlight' : 'Bookmark') + ' · ' + esc(x.d) + ' · ' + (x.kind === 'gita' ? 'Chapter ' : 'Page ') + (+x.p || 0) + '</small></button><button type="button" class="rm" data-rm="' + r[1] + '" aria-label="Remove">✕</button></div>';
   });
   el.panelBody.innerHTML = h + '</div>';
   el.panelBody.onclick = function (e) {
@@ -2011,7 +1993,6 @@ async function gotoVerse(ch, no) {
 applyPlatform(); applyPlayer(); applyTheme(); applyFont(); syncRate();
 loadVoices(); checkVoiceQuality(); el.voiceTip.onclick = function () { openPanel('settings'); }; 
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () { loadVoices(); checkVoiceQuality(); if (el.panel.classList.contains('open') && el.panelTitle.textContent === 'Voice and reading') buildSettings(); };
-if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = PATHS.pdfWorker;
 el.modeBtn.onclick = function () { S.mode = resolvedTheme() === 'dark' ? 'light' : 'dark'; save('mode'); applyTheme(); };
 if (PATHS.pack && S.engine == null) Pack.peekLocal().then(function (ok) { if (ok && S.engine == null) { S.engine = 'pack'; checkVoiceQuality(); toast('Natural voice is selected. Getting it ready…', 4500); } }).then(function () { renderBadge(); maybeWarm(); });
 var _pgT = 0; Pack.onprogress(function (n) { VB.mb += n / 1e6; var t = Date.now(); if (t - _pgT > 400) { _pgT = t; renderBadge(); } });

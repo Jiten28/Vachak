@@ -34,12 +34,13 @@ Edit `src/app.src.html`, then `python3 -I src/palettes.py && python3 -I src/stor
 - Scanned (image-only) PDFs have no text; OCR is not included.
 - iOS Safari pauses audio when the screen locks unless the app is installed to the Home Screen.
 - Check the licence of each Piper voice you ship (see `voices/README.md`).
-- Libraries: PDF.js (Apache-2.0), piper-tts-web / onnxruntime-web (MIT).
+- Libraries: PDF.js 6.5.438 legacy build (Apache-2.0, see `vendor/pdfjs/VERSION.txt` for hashes), piper-tts-web / onnxruntime-web (MIT).
 
 ## Security notes
-- A strict Content-Security-Policy (script hashes, no `eval`, no third-party scripts) is embedded in `index.html` by `src/build.py`; the page also refuses to render inside a frame.
-- PDFs are parsed with `isEvalSupported: false` (mitigates CVE-2024-4367 in the bundled PDF.js 3.11) and every piece of PDF text is HTML-escaped before display.
-- Files never leave the device. Only the optional Google Cloud voice sends text (with your own API key) to Google; restrict that key to this site's address in Google Cloud.
+- A strict Content-Security-Policy (script hashes, no `eval`, no third-party scripts) is embedded in `index.html` by `src/build.py`. `vercel.json` adds real response headers (`frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`); the in-page frame check remains as a fallback for hosts that cannot set headers, such as GitHub Pages.
+- PDFs are parsed with PDF.js 6.5 (loaded only when you open a PDF) with `isEvalSupported: false`, XFA off and an image-size cap. Files must start with a PDF header and be under 400 MB. Every piece of PDF text is HTML-escaped before display.
+- Files never leave the device and the app sends no text anywhere. The only network requests are the optional voice downloads from Hugging Face (no key, no personal data). The old Google Cloud voice was removed, and any key an earlier version saved is erased from the browser on load.
+- Voice downloads are verified against the checksums published with the voice list. Set `PIPER_VOICES_REV` to a commit hash from the piper-voices repository to pin them to an exact version. GitHub Actions in the deploy workflow are pinned to commit hashes.
 - Voice names and file paths from the voice list are validated before use.
 
 ## Adding stories or another language

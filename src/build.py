@@ -29,12 +29,11 @@ head='''<!doctype html>
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 '''+EARLY+'''
-<script src="vendor/pdfjs/pdf.min.js"></script>
 <style>body{margin:0}[hidden]{display:none!important}</style>
 </head>
 <body>
 '''
-pwa=head+fill(app,{'pdfWorker':'vendor/pdfjs/pdf.worker.min.js','pack':True,'sw':True})+'\n</body>\n</html>\n'
+pwa=head+fill(app,{'pdfLib':'vendor/pdfjs/pdf.min.mjs','pdfWorker':'vendor/pdfjs/pdf.worker.min.mjs','pdfWasm':'vendor/pdfjs/wasm/','pack':True,'sw':True})+'\n</body>\n</html>\n'
 import hashlib,base64
 def csp_for(html):
     hs=[]
@@ -42,20 +41,10 @@ def csp_for(html):
         hs.append("'sha256-"+base64.b64encode(hashlib.sha256(m.group(1).encode('utf-8')).digest()).decode()+"'")
     pol=("default-src 'none'; script-src 'self' 'wasm-unsafe-eval' "+' '.join(hs)+"; worker-src 'self' blob:; "
          "style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; "
-         "connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://texttospeech.googleapis.com; "
+         "connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; "
          "manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
     return '<meta http-equiv="Content-Security-Policy" content="'+pol+'">\n<meta name="referrer" content="no-referrer">\n'
-pwa=pwa.replace('<script src="vendor/pdfjs/pdf.min.js"></script>','<script>if(window.top!==window.self){document.documentElement.innerHTML=""}</script>\n<script src="vendor/pdfjs/pdf.min.js"></script>',1)
+pwa=pwa.replace('<style>body{margin:0}','<script>if(window.top!==window.self){document.documentElement.innerHTML=""}</script>\n<style>body{margin:0}',1)
 pwa=pwa.replace('<meta name="viewport"',csp_for(pwa)+'<meta name="viewport"',1)
 open(R+'index.html','w',encoding='utf-8').write(pwa)
-# ---------- artifact preview build (no service worker, no voice pack, CDN libraries) ----------
-art_head='''<title>Vachak Reader</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-'''+EARLY+'\n'
-art=art_head+fill(app,{'pdfWorker':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js','pack':False,'sw':False})
-open(H+'vachak-artifact.html','w',encoding='utf-8').write(art)
-print('pwa',len(pwa),'artifact',len(art))
+print('pwa',len(pwa))
