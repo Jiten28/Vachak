@@ -28,7 +28,13 @@ Installable on **iOS, Android, Mac and Windows**; works offline; handles PDFs of
 Voices are only present after running `node scripts/fetch-voices.mjs`.
 
 ## Rebuild after editing
-Edit `src/app.src.html`, then `python3 -I src/palettes.py && python3 -I src/stories.py && python3 -I src/build.py` (writes `index.html`).
+Edit `src/app.src.html`, then `python3 -I src/palettes.py && python3 -I src/stories.py && python3 -I src/build.py` (writes `index.html`, `sw.js` and the `data/` folder). Commit all three: the site is served as plain files.
+
+How the pieces fit:
+- `index.html` holds only the app and a small index of the Gita chapters and the story list (about 190 KB).
+- `data/gita/<chapter>.json` and `data/story/<id>.json` hold the texts. The app fetches each one the first time it is needed.
+- `sw.js` is generated from `src/sw.template.js`. It caches every app file on install under a name built from a hash of those files, so each new build refreshes the cache by itself. Do not edit `sw.js` by hand.
+- `src/gita.json` and the story files in `src/` are the sources the build reads. Do not edit `data/` by hand.
 
 ## Notes and limits
 - Scanned (image-only) PDFs have no text; OCR is not included.

@@ -597,8 +597,8 @@ html, body { overscroll-behavior: none; }
 /*__LEGACY__*/
 </script>
 <script>
-window.GITA = /*__GITA__*/;
-window.STORIES = /*__STORIES__*/;
+window.GITA_INDEX = /*__GITA_INDEX__*/;
+window.LIBRARY = /*__LIBRARY__*/;
 </script>
 <script>
 (function () {
@@ -782,8 +782,21 @@ async function buildPdfPage(n) {
 function gitaSpeech(lines) {
   return toSpeech(lines.join(' ')).replace(/\s*।\s*$/, ' ।');
 }
-function buildGitaPage(n) {
-  var ch = window.GITA[n - 1];
+/* Gita chapters and story texts are separate files under data/, fetched the first time they are needed and cached by the service worker. */
+var Data = (function () {
+  var cache = {};
+  function get(path) {
+    if (!cache[path]) cache[path] = fetch(path).then(function (r) { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); }).catch(function (e) { delete cache[path]; throw e; });
+    return cache[path];
+  }
+  return {
+    chapter: function (n) { return get('data/gita/' + (+n) + '.json'); },
+    story: function (id) { if (!/^[a-z0-9_-]+$/.test(id)) return Promise.reject(new Error('bad id')); return get('data/story/' + id + '.json'); },
+    allChapters: function () { return Promise.all(window.GITA_INDEX.map(function (c) { return get('data/gita/' + c.n + '.json').then(function (v) { return { n: c.n, v: v }; }); })); }
+  };
+})();
+async function buildGitaPage(n) {
+  var ch = Object.assign({}, window.GITA_INDEX[n - 1], { v: await Data.chapter(n) });
   var units = [{ kind: 'head', text: 'अध्याय ' + n + ' — ' + ch.name, speech: 'अध्याय ' + n + '। ' + ch.name + '।', ok: true, lines: [], gap: 900 }];
   ch.v.forEach(function (v) {
     var txt = v[1].join('\n').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '।।');
@@ -822,7 +835,7 @@ function buildTextPage() {
 async function getModel(n) {
   var k = DOC.key + ':' + n + ':' + (DOC.legacy ? 1 : 0);
   if (cache.has(k)) return cache.get(k);
-  var m = DOC.kind === 'gita' ? buildGitaPage(n) : DOC.kind === 'book' ? buildBookPage(n) : DOC.kind === 'text' ? buildTextPage() : await buildPdfPage(n);
+  var m = DOC.kind === 'gita' ? await buildGitaPage(n) : DOC.kind === 'book' ? buildBookPage(n) : DOC.kind === 'text' ? buildTextPage() : await buildPdfPage(n);
   cache.set(k, m);
   if (cache.size > 30) cache.delete(cache.keys().next().value);
   return m;
@@ -998,7 +1011,7 @@ function renderToc() {
   var h = '';
   if (DOC && DOC.kind === 'gita') {
     el.tocLabel.textContent = 'Chapters';
-    window.GITA.forEach(function (c) { h += '<button type="button" data-p="' + c.n + '"><span class="n">' + c.n + '</span><span class="t" lang="sa">' + esc(c.name) + '<span class="e">' + esc(c.en) + '</span></span></button>'; });
+    window.GITA_INDEX.forEach(function (c) { h += '<button type="button" data-p="' + c.n + '"><span class="n">' + c.n + '</span><span class="t" lang="sa">' + esc(c.name) + '<span class="e">' + esc(c.en) + '</span></span></button>'; });
   } else if (DOC && DOC.kind === 'book') {
     el.tocLabel.textContent = 'Pages';
     DOC.book.pg.forEach(function (pg, i) { h += '<button type="button" data-p="' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="t' + (DOC.book.lang === 'en' ? ' lat' : '') + '" lang="' + esc(DOC.book.lang) + '">' + esc(pg[0].split(/\s+/).slice(0, 7).join(' ')) + '…</span></button>'; });
@@ -1411,16 +1424,19 @@ function showLoading(on, msg, pct) { el.loading.hidden = !on; if (msg) el.loadMs
 function resetDoc() { P.token++; P.playing = false; stopAudio(); cache.clear(); outlineItems = []; }
 
 async function openGita(startPage) {
+  var pos = store.get('pos.gita', null), p0 = startPage || (pos && pos.p) || 1;
+  try { await Data.chapter(p0); } catch (e) { toast('Could not load the Gita. Check your connection and try again.', 5000); return; }
   resetDoc();
-  DOC = { kind: 'gita', title: 'Bhagavad Gita', pages: window.GITA.length, key: 'gita', legacy: false };
+  DOC = { kind: 'gita', title: 'Bhagavad Gita', pages: window.GITA_INDEX.length, key: 'gita', legacy: false };
   setTabs(false); renderDocCard(); renderToc();
-  var pos = store.get('pos.gita', null);
-  await showPage(startPage || (pos && pos.p) || 1, startPage ? 0 : (pos && pos.i) || 0);
+  await showPage(p0, startPage ? 0 : (pos && pos.i) || 0);
   setPlayUI();
 }
 var LNAME = { hi: 'हिन्दी', en: 'English', sa: 'संस्कृतम्', bn: 'বাংলা', te: 'తెలుగు' };
 async function openBook(id, startPage) {
-  var b = (window.STORIES || []).filter(function (x) { return x.id === id; })[0]; if (!b) return;
+  var b0 = window.LIBRARY.filter(function (x) { return x.id === id; })[0]; if (!b0) return;
+  var body; try { body = await Data.story(id); } catch (e) { toast('Could not load this story. Check your connection and try again.', 5000); return; }
+  var b = Object.assign({}, b0, { pg: body.pg });
   resetDoc();
   DOC = { kind: 'book', title: b.title, pages: b.pg.length, key: 'book:' + id, legacy: false, book: b };
   setTabs(false); renderDocCard(); renderToc();
@@ -1432,7 +1448,7 @@ function storyMinutes(b) { return Math.max(1, Math.round(b.w / (b.lang === 'en' 
 var shelfCat = 'story';
 function buildStories(filter, cat) {
   cat = cat || shelfCat; shelfCat = cat;
-  var all = (window.STORIES || []).filter(function (b) { return (b.cat || 'story') === cat; }), langs = []; all.forEach(function (b) { if (langs.indexOf(b.lang) < 0) langs.push(b.lang); });
+  var all = window.LIBRARY.filter(function (b) { return (b.cat || 'story') === cat; }), langs = []; all.forEach(function (b) { if (langs.indexOf(b.lang) < 0) langs.push(b.lang); });
   var sk = 'shelf.' + cat; filter = filter || store.get(sk, 'all'); if (filter !== 'all' && langs.indexOf(filter) < 0) filter = 'all';
   var opts = [['all', 'All']].concat(langs.map(function (l) { return [l, esc(LNAME[l] || l)]; }));
   var h = '<div class="group"><div class="row">' + seg('segShelf', opts, filter) + '<span class="hint">' + (cat === 'spiritual' ? 'Prayers, mantras and aartis in their traditional words. Please check them against your own printed copy.' : 'Moral, motivational and bedtime stories, retold in simple language. More languages can be added to the shelf.') + '</span></div><div id="shelfList">';
@@ -1686,13 +1702,14 @@ el.openBtn.onclick = function () { el.fileInput.click(); };
 el.fileInput.onchange = function () { var f = el.fileInput.files[0]; if (f) { openPdf(f); closeRail(); } el.fileInput.value = ''; };
 el.libGita.onclick = function () { openGita(); closeRail(); };
 renderDay(); renderSavedCount(); renderContinue();
-(function () {
-  var sv = slokaOfDay(), c = sv[0], v = sv[1], txt = v[1].filter(function (l) { return !/उवाच\s*$/.test(l); }).join(' ').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '।।');
+(async function () {
+  var sv; try { sv = await slokaOfDay(); } catch (e) { return; }
+  var c = sv[0], v = sv[1], txt = v[1].filter(function (l) { return !/उवाच\s*$/.test(l); }).join(' ').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '।।');
   var d = document.createElement('div'); d.innerHTML = '<p class="sec-label">Sloka of the day</p><div class="cardx"><div class="v" lang="sa">' + esc(txt) + '</div><div class="doc-meta">Bhagavad Gita ' + c.n + '.' + v[0] + '</div><button type="button" class="btn" id="slokaGo">Listen</button></div>';
   var tw = document.querySelector('.toc-wrap'); tw.parentNode.insertBefore(d, tw);
   document.getElementById('slokaGo').onclick = function () { gotoVerse(c.n, v[0]); };
 })();
-(function () { var a = window.STORIES || [], c = { story: 0, spiritual: 0 }, L = {}; a.forEach(function (b) { c[b.cat || 'story']++; if ((b.cat || 'story') === 'story') L[b.lang] = 1; }); el.libStoriesSub.textContent = c.story + ' stories · ' + Object.keys(L).map(function (l) { return LNAME[l] || l; }).join(', '); el.libSpiritualSub.textContent = c.spiritual + ' texts · Hanuman Chalisa, mantras, aartis'; })();
+(function () { var a = window.LIBRARY, c = { story: 0, spiritual: 0 }, L = {}; a.forEach(function (b) { c[b.cat || 'story']++; if ((b.cat || 'story') === 'story') L[b.lang] = 1; }); el.libStoriesSub.textContent = c.story + ' stories · ' + Object.keys(L).map(function (l) { return LNAME[l] || l; }).join(', '); el.libSpiritualSub.textContent = c.spiritual + ' texts · Hanuman Chalisa, mantras, aartis'; })();
 el.libSpiritual.onclick = function () { closeRail(true); openPanel('spiritual'); };
 el.libSaved.onclick = function () { closeRail(true); openPanel('saved'); };
 el.libSearch.onclick = function () { closeRail(true); openPanel('search'); };
@@ -1953,7 +1970,8 @@ async function doSearch(raw) {
     out.innerHTML = (note ? '<div class="doc-meta" style="margin-bottom:8px">' + note + '</div>' : '') + hits.map(function (x, n) { return '<button type="button" class="item" data-hit="' + n + '"><span class="tx"><b>' + snippet(x[1], q) + '</b><small>' + (DOC.kind === 'gita' ? 'Chapter ' : 'Page ') + x[0] + '</small></span></button>'; }).join('');
   }
   if (DOC.kind === 'gita') {
-    window.GITA.forEach(function (c) { c.v.forEach(function (v) { if (hits.length >= MAX) return; var t = v[1].join(' ').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '').replace(/\s+/g, ' ').trim(); if (normQ(t).indexOf(q) >= 0) add(c.n, t); }); });
+    var chs; try { chs = await Data.allChapters(); } catch (e) { paint('Could not load the verses. Check your connection and try again.'); return; }
+    chs.forEach(function (c) { c.v.forEach(function (v) { if (hits.length >= MAX) return; var t = v[1].join(' ').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '').replace(/\s+/g, ' ').trim(); if (normQ(t).indexOf(q) >= 0) add(c.n, t); }); });
   } else if (DOC.kind === 'book') {
     DOC.book.pg.forEach(function (pg, i) { pg.forEach(function (p) { if (hits.length < MAX && normQ(p).indexOf(q) >= 0) add(i + 1, p); }); });
   } else if (DOC.kind === 'text') {
@@ -1977,10 +1995,13 @@ async function doSearch(raw) {
 }
 
 /* ---------- sloka of the day ---------- */
-function slokaOfDay() {
-  var list = []; window.GITA.forEach(function (c) { c.v.forEach(function (v) { list.push([c, v]); }); });
+async function slokaOfDay() {
+  var total = window.GITA_INDEX.reduce(function (a, c) { return a + c.count; }, 0);
   var d = new Date(), doy = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 0)) / 864e5);
-  return list[(doy * 7 + d.getFullYear()) % list.length];
+  var k = (doy * 7 + d.getFullYear()) % total, c = 0;
+  while (k >= window.GITA_INDEX[c].count) { k -= window.GITA_INDEX[c].count; c++; }
+  var rows = await Data.chapter(c + 1);
+  return [{ n: c + 1 }, rows[k]];
 }
 async function gotoVerse(ch, no) {
   await openGita(ch); var m = P.model, idx = -1;
