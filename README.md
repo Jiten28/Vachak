@@ -57,3 +57,10 @@ Created and maintained by **Jiten Kumar**, AI/ML Engineer and Data Scientist, Hy
 GitHub: [Jiten28](https://github.com/Jiten28) · Live app: https://vachak.vercel.app/ · Repository: https://github.com/Jiten28/Vachak
 
 The stories on the shelf are original retellings written for this project. Please keep this credit if you fork or reuse the project.
+
+## Home, shelves and your Personal collection
+
+- The app opens on a short splash, then **Home**: Continue reading, and four boxes (Gita, Stories, Spiritual, Personal collection). Each box opens its own screen of generated covers (no images are stored).
+- **Personal collection** keeps PDFs you open in this browser's IndexedDB (metadata and progress in localStorage), so "continue where I stopped" works after a restart. Nothing leaves the device. A finished PDF's saved copy is removed automatically (Settings can turn this off) with a 10 second "Keep it" option. Each PDF has Reset progress and Remove from this device.
+- The bottom bar shows the percentage read and can be dragged. For the Gita it follows verses across all 18 chapters.
+- The Gita moves to the next chapter by itself and shows a "Gita complete" card at the end. For stories, spiritual items and PDFs the app asks "Play next: <name>?" (Settings: Ask me / Play next / Stop). Nothing continues after the sleep timer ends.

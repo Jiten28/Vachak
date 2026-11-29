@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-oy0HuiqA3gS505AqKP51QYDUI16TqOwdx3bpnvnV638='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-6L3TJZQ5BTU+FMvuEtC0NKwxlW9XOAjXVpJHFM5tA3U='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vachak Reader</title>
@@ -505,6 +505,86 @@ html, body { overscroll-behavior: none; }
 .sleepdot::after { content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .pron { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
 .pron input, .pron-in { border: 1px solid var(--line); background: var(--sheet); border-radius: 10px; padding: 9px 10px; min-width: 0; }
+/* ---------- home, shelves, splash ---------- */
+.splash { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 6px; transition: opacity .4s ease; }
+.splash.out { opacity: 0; pointer-events: none; }
+.splash .sp-mark { font-family: var(--f-read); font-size: 4.4rem; line-height: 1.1; color: var(--accent-fg); }
+.splash .sp-name { font-weight: 700; letter-spacing: .28em; text-transform: uppercase; font-size: .9rem; color: var(--ink-2); }
+.home { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)); }
+.home[hidden] { display: none; }
+@media (max-width: 860px) { .home { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); padding-bottom: 24px; } }
+.h-wrap { max-width: 720px; margin: 0 auto; padding: 10px 16px 8px; display: grid; gap: 18px; }
+.h-head { display: flex; align-items: center; gap: 4px; margin: 0 -8px; min-height: 48px; }
+.h-head .ib { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; border-radius: 22px; cursor: pointer; flex: none; }
+.h-head .ib:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.h-head .ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.h-title { flex: 1; min-width: 0; display: grid; }
+.h-title b { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+.h-title small { color: var(--ink-3); font-size: .78rem; }
+.h-brand { flex: 1; display: flex; align-items: baseline; gap: 10px; padding-left: 8px; }
+.h-brand .m { font-family: var(--f-read); font-size: 1.9rem; color: var(--accent-fg); line-height: 1; }
+.h-brand .n { font-weight: 700; letter-spacing: .22em; text-transform: uppercase; font-size: .78rem; color: var(--ink-2); }
+.h-cont { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); }
+.h-cont .tx { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.h-cont .k { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.h-cont b { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-cont .pb { display: flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 700; }
+.h-cont .pb i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.28); overflow: hidden; display: block; }
+.h-cont .pb i u { display: block; height: 100%; background: #F4C95D; text-decoration: none; }
+.h-cont button { width: 46px; height: 46px; border-radius: 23px; border: 0; background: #F4C95D; color: #0E2227; display: grid; place-items: center; cursor: pointer; flex: none; }
+.h-cont button svg { width: 20px; height: 20px; fill: currentColor; }
+.h-cont .hint { font-size: .78rem; opacity: .85; }
+.h-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.h-box { position: relative; border: 0; border-radius: 18px; min-height: 168px; padding: 0; color: #fff; cursor: pointer; overflow: hidden; text-align: left; display: flex; flex-direction: column; justify-content: space-between; font: inherit; }
+.h-box .gl { font-family: var(--f-read); font-size: 2.1rem; line-height: 1.1; padding: 14px 14px 0; text-shadow: 0 1px 8px rgba(0,0,0,.25); }
+.h-box .bt { padding: 22px 14px 12px; background: linear-gradient(rgba(14,34,39,0), rgba(14,34,39,.72)); display: grid; gap: 3px; }
+.h-box .bt b { font-size: 1.02rem; }
+.h-box .bt small { font-size: .74rem; opacity: .88; }
+.h-box .pbar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); margin-top: 5px; overflow: hidden; }
+.h-box .pbar i { display: block; height: 100%; background: #F4C95D; }
+.h-box:focus-visible, .tcv:focus-visible { outline: 3px solid var(--accent-fg); outline-offset: 2px; }
+.h-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.h-chip { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
+.h-chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.h-sec { display: grid; gap: 12px; scroll-margin-top: 8px; }
+.h-sec > h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.h-sec > h3 small { font-weight: 500; color: var(--ink-3); font-size: .82rem; margin-left: 6px; }
+.h-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .h-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile { position: relative; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.tcv { height: 150px; width: 100%; border: 0; border-radius: 12px; color: #fff; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; padding: 0; text-align: left; font: inherit; }
+.tcv.gt { height: 132px; justify-content: space-between; padding: 10px 10px 0; }
+.tcv .tn { font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.tcv .tt { font-family: var(--f-read); font-size: .88rem; line-height: 1.3; padding: 22px 9px 9px; background: linear-gradient(rgba(14,34,39,0), rgba(14,34,39,.72)); display: block; width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+.tcv.gt .tt { padding: 6px 10px; margin: 0 -10px; width: calc(100% + 20px); background: rgba(14,34,39,.5); }
+.tile .tbar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 16%, transparent); overflow: hidden; }
+.tile .tbar i { display: block; height: 100%; background: var(--accent-fg); }
+.tile .tlab { font-size: .72rem; color: var(--ink-3); }
+.tmenu { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: #fff; font-size: 1.4rem; font-weight: 700; cursor: pointer; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.h-card { padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: grid; gap: 8px; }
+.h-card .hint, .h-foot { color: var(--ink-3); font-size: .8rem; }
+.h-meter { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; }
+.h-meter i { display: block; height: 100%; width: 0; background: var(--accent-fg); }
+.h-btn { height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.h-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.h-btn.link { height: auto; border: 0; background: none; color: var(--ink-3); font-weight: 600; text-decoration: underline; padding: 6px 0; justify-self: start; }
+.h-empty { text-align: center; color: var(--ink-2); padding: 22px 8px; display: grid; gap: 6px; }
+.asheet { position: fixed; inset: 0; z-index: 70; background: rgba(8,14,17,.5); display: grid; align-items: end; justify-items: center; }
+.asheet[hidden] { display: none; }
+.as-card { width: min(520px, 100%); background: var(--panel); border-radius: 20px 20px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; }
+.as-card > b { font-size: 1rem; padding: 4px 4px 8px; overflow-wrap: anywhere; }
+.as-card button { height: 48px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-align: left; padding: 0 14px; }
+.as-card button.danger { color: var(--danger); }
+.snack { position: fixed; left: 50%; bottom: calc(130px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 14px); z-index: 62; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 10px 12px 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: min(94vw, 560px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; font-weight: 600; font-size: .9rem; }
+.snack.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.snack span#snackBtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.snack button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: #F4C95D; color: #0E2227; font: inherit; font-weight: 700; cursor: pointer; }
+.snack button + button { background: transparent; color: var(--bg); text-decoration: underline; }
+@media (max-width: 860px) { .snack { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); } }
+.seek-lab { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; color: var(--ink-3); }
+.seek-lab b { color: var(--accent-fg); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .splash, .snack { transition: none; } }
+.splash[hidden] { display: none; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -549,11 +629,9 @@ html, body { overscroll-behavior: none; }
       <div class="card" id="docCard"></div>
     </div>
     <div>
-      <p class="sec-label">Built in</p>
+      <p class="sec-label">Library</p>
       <div class="lib">
-        <button type="button" id="libGita"><b>Bhagavad Gita</b><span>701 slokas · 18 chapters · Sanskrit</span></button>
-        <button type="button" id="libStories"><b>Story shelf</b><span id="libStoriesSub">Stories in Hindi and English</span></button>
-        <button type="button" id="libSpiritual"><b>Spiritual shelf</b><span id="libSpiritualSub">Hanuman Chalisa, mantras, aartis</span></button>
+        <button type="button" id="libHome"><b>Home</b><span>Gita, stories, spiritual, personal collection</span></button>
         <button type="button" id="libSearch"><b>Search in this book</b><span>Find a word, a line or a sloka</span></button>
         <button type="button" id="libSaved"><b>Bookmarks and highlights</b><span id="libSavedSub">Saved lines</span></button>
         <button type="button" id="libPaste"><b>Paste any text</b><span>Hindi, Sanskrit or English</span></button>
@@ -602,6 +680,7 @@ html, body { overscroll-behavior: none; }
     </section>
 
     <div class="dock" id="dock">
+      <div class="seek-lab"><span id="seekWhere"></span><b id="seekPct" aria-hidden="true">0%</b></div>
       <input class="seek" id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Reading position">
       <div class="bufbar" id="bufbar" hidden aria-hidden="true"><i></i></div>
       <div class="dock-row">
@@ -626,8 +705,12 @@ html, body { overscroll-behavior: none; }
   </main>
 </div>
 
+<div class="splash" id="splash" aria-hidden="true"><div class="sp-mark" lang="hi">वाचक</div><div class="sp-name">Vachak</div></div>
+<div class="home" id="home" hidden role="region" aria-label="Home"><div id="homeView"></div></div>
+<div class="asheet" id="asheet" hidden><div class="as-card" role="dialog" aria-modal="true" aria-labelledby="asTitle"><b id="asTitle"></b><div id="asBtns" style="display:grid;gap:8px"></div></div></div>
+<div class="snack" id="snack" role="status" aria-live="polite"><span id="snackMsg"></span><span id="snackBtns"></span></div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
-  <button type="button" data-go="library" aria-current="false"><span class="ind"><svg class="i"><use href="#i-books"/></svg></span><span>Library</span></button>
+  <button type="button" data-go="library" aria-current="false"><span class="ind"><svg class="i"><use href="#i-books"/></svg></span><span>Home</span></button>
   <button type="button" data-go="reader" aria-current="page"><span class="ind"><svg class="i"><use href="#i-book"/></svg></span><span>Reader</span></button>
   <button type="button" data-go="settings" aria-current="false"><span class="ind"><svg class="i"><use href="#i-sliders"/></svg></span><span>Settings</span></button>
 </nav>
@@ -735,9 +818,9 @@ window.LIBRARY = [{"id":"hi-betal-pehli","lang":"hi","title":"विक्रम
 'use strict';
 var $ = function (s) { return document.querySelector(s); };
 var el = {};
-['app','rail','menuBtn','openBtn','fileInput','docCard','libGita','libPaste','toc','tocLabel','tabText','tabPage','tabs','pgPrev','pgNext','pgInput','pgTot',
+['app','rail','menuBtn','openBtn','fileInput','docCard','libHome','libPaste','home','homeView','splash','asheet','asTitle','asBtns','snack','snackMsg','snackBtns','seekWhere','seekPct','toc','tocLabel','tabText','tabPage','tabs','pgPrev','pgNext','pgInput','pgTot',
  'fontDown','fontUp','setBtn','stage','textView','pageView','loading','loadMsg','loadBar','seek','prevU','playBtn','playIcon','nextU','nowTitle','nowSub',
- 'rateSel','autoAdv','dock','pop','popBody','tuneBtn','libStories','libStoriesSub','libSpiritual','libSpiritualSub','libSearch','libSaved','libSavedSub','contWrap','contCard','dayCard','bmBtn','srchBtn','grabPop','voiceBadge','voiceBadgeTxt','bufbar','voiceTip','tabbar','grabRail','grabPanel','installBtn','installTxt','modeBtn','modeIcon','scrim','panel','panelBody','panelTitle','panelClose','toast'].forEach(function (id) { el[id] = document.getElementById(id); });
+ 'rateSel','autoAdv','dock','pop','popBody','tuneBtn','libSearch','libSaved','libSavedSub','contWrap','contCard','dayCard','bmBtn','srchBtn','grabPop','voiceBadge','voiceBadgeTxt','bufbar','voiceTip','tabbar','grabRail','grabPanel','installBtn','installTxt','modeBtn','modeIcon','scrim','panel','panelBody','panelTitle','panelClose','toast'].forEach(function (id) { el[id] = document.getElementById(id); });
 
 /* ---------- storage ---------- */
 var store = {
@@ -748,8 +831,9 @@ var S = {
   rate: store.get('rate', 0.9), gap: store.get('gap', 350), lang: store.get('lang', 'auto'), repair: store.get('repair', 'auto'),
   font: store.get('font', 1.4), mode: store.get('mode', 'system'), palette: store.get('palette', 'mayur'), engine: store.get('engine', null),
   ui: store.get('ui', 'auto'), player: store.get('player', 'compact'), rail: store.get('rail', 'open'), pVoiceHi: store.get('pVoiceHi', ''), pVoiceEn: store.get('pVoiceEn', ''),
-  voiceHi: store.get('voiceHi', ''), voiceEn: store.get('voiceEn', ''), auto: store.get('auto', true), lock: store.get('lock', false)
+  voiceHi: store.get('voiceHi', ''), voiceEn: store.get('voiceEn', ''), auto: store.get('auto', true), lock: store.get('lock', false), after: store.get('after', 'ask'), autoRemove: store.get('autoRemove', true) !== false
 };
+if (['ask', 'auto', 'stop'].indexOf(S.after) < 0) S.after = 'ask';
 function save(k) { store.set(k, S[k]); }
 /* The optional Google Cloud voice was removed. Wipe anything an earlier version left in this browser. */
 (function () { try { ['gKey', 'gVoiceHi', 'gVoiceEn'].forEach(function (k) { localStorage.removeItem('vachak.' + k); }); } catch (e) {} if (S.engine === 'google') { S.engine = null; save('engine'); } })();
@@ -1114,7 +1198,7 @@ function updateNow() {
   updateBm(); noteLast();
   var unitLabel = DOC && DOC.kind === 'gita' ? 'Chapter' : 'Page';
   el.pgInput.value = P.page; el.pgTot.textContent = '/ ' + fmt(n);
-  var frac = Math.min(1, ((P.page - 1) + (m && m.units.length ? Math.min(1, P.idx / m.units.length) : 0)) / Math.max(1, n));
+  var frac = docFrac(); if (!seekDrag) setSeekLab(P.page, frac);
   if (!seekDrag) { el.seek.value = Math.round(frac * 1000); el.seek.style.setProperty('--pct', (frac * 100).toFixed(2) + '%'); }
   el.seek.setAttribute('aria-valuetext', unitLabel + ' ' + P.page + ' of ' + n + (m && m.units.length ? ', line ' + Math.min(P.idx + 1, m.units.length) : ''));
   el.pgPrev.disabled = P.page <= 1; el.pgNext.disabled = P.page >= n;
@@ -1171,7 +1255,7 @@ async function jump(n, idx, forcePlay) {
   await showPage(n, idx);
   if (was) play(); else setPlayUI();
 }
-function savePos() { if (DOC && DOC.key && DOC.kind !== 'text') store.set('pos.' + DOC.key, { p: P.page, i: P.idx }); }
+function savePos() { if (DOC && DOC.key && DOC.kind !== 'text' && !DOC.removed) store.set('pos.' + DOC.key, { p: P.page, i: P.idx }); }
 
 function setPlayUI() {
   renderBadge();
@@ -1222,17 +1306,17 @@ function applyHl() {
 function updateBm() { if (el.bmBtn) el.bmBtn.setAttribute('aria-pressed', String(!!DOC && findSaved(0, P.page, P.idx) >= 0)); }
 var lastT = 0;
 function noteLast() {
-  if (!DOC || DOC.kind === 'text') return;
+  if (!DOC || DOC.kind === 'text' || DOC.removed) return;
   var now = Date.now(); if (now - lastT < 4000) return; lastT = now;
-  store.set('last', { kind: DOC.kind, id: DOC.book ? DOC.book.id : '', key: DOC.key, title: DOC.title, p: P.page, i: P.idx, n: DOC.pages });
+  store.set('last', { kind: DOC.kind, id: DOC.book ? DOC.book.id : '', key: DOC.key, title: DOC.title, p: P.page, i: P.idx, n: DOC.pages }); noteProg();
 }
 function renderContinue() {
   var l = store.get('last', null); if (!l || !l.title || (DOC && DOC.key === l.key)) { el.contWrap.hidden = true; return; }
   el.contWrap.hidden = false;
-  var can = l.kind === 'gita' || l.kind === 'book';
+  var can = l.kind === 'gita' || l.kind === 'book' || (l.kind === 'pdf' && pdfIdx(l.key) >= 0);
   var unit = l.kind === 'gita' ? 'Chapter' : 'Page';
   el.contCard.innerHTML = '<div class="doc-title">' + esc(l.title) + '</div><div class="doc-meta">' + unit + ' ' + (+l.p || 0) + ' of ' + (+l.n || 0) + (can ? '' : ' · open the PDF again to continue') + '</div>' + (can ? '<div class="chip-row"><button type="button" class="btn" id="contGo">Continue</button></div>' : '');
-  var b = $('#contGo'); if (b) b.onclick = async function () { closeRail(); if (l.kind === 'gita') await openGita(); else await openBook(l.id); play(); };
+  var b = $('#contGo'); if (b) b.onclick = async function () { closeRail(); if (l.kind === 'gita') await openGita(); else if (l.kind === 'pdf') await openStored(l.key); else await openBook(l.id); play(); };
 }
 var PRON = store.get('pron', []);
 function applyPron(t) {
@@ -1501,12 +1585,13 @@ async function speakUnit(u, t) {
 
 /* ---------- playback loop ---------- */
 async function play() {
-  if (!DOC || P.playing) return;
+  if (!DOC) { homeShow('home'); return; }
+  if (P.playing) return;
   P.playing = true; var t = ++P.token; unlockAudio(); setPlayUI(); keepAwake();
   try { await loop(t); } catch (e) { console.error(e); }
   if (t === P.token) { P.playing = false; setPlayUI(); }
 }
-function pause() { P.token++; P.playing = false; stopAudio(); setPlayUI(); savePos(); }
+function pause() { P.token++; P.playing = false; stopAudio(); setPlayUI(); savePos(); lastT = 0; noteLast(); }
 async function loop(t) {
   var empties = 0;
   while (t === P.token) {
@@ -1526,9 +1611,10 @@ async function loop(t) {
       P.idx++; if (P.idx % 4 === 0) savePos();
     }
     stat('pages', 1);
+    if (DOC.kind === 'gita') progSet('gita:' + P.page, { f: 1, done: true });
     if (sleepCheck(true)) return;
-    if (P.page >= DOC.pages) { toast('Reached the end.'); P.token++; return; }
-    if (!S.auto) { toast('Finished this page.'); P.token++; return; }
+    if (P.page >= DOC.pages) { P.token++; P.playing = false; setPlayUI(); onFinished(); return; }
+    if (!S.auto && DOC.kind !== 'gita') { toast('Finished this page.'); P.token++; return; }
     empties = m.units.some(function (u) { return u.ok; }) ? 0 : empties + 1;
     if (empties >= 6) { toast('Several pages in a row have no text. They may be scans.', 5000); P.token++; return; }
     await showPage(P.page + 1, 0);
@@ -1551,15 +1637,15 @@ async function keepAwake() { try { if (S.lock) { if (wake) { wake.release(); wak
 /* ---------- opening documents ---------- */
 function showLoading(on, msg, pct) { el.loading.hidden = !on; if (msg) el.loadMsg.textContent = msg; el.loadBar.style.width = (pct || 0) + '%'; }
 
-function resetDoc() { P.token++; P.playing = false; stopAudio(); cache.clear(); outlineItems = []; }
+function resetDoc() { P.token++; P.playing = false; stopAudio(); cache.clear(); outlineItems = []; homeHide(); snackHide(); }
 
-async function openGita(startPage) {
+async function openGita(startPage, startIdx) {
   var pos = store.get('pos.gita', null), p0 = startPage || (pos && pos.p) || 1;
   try { await Data.chapter(p0); } catch (e) { toast('Could not load the Gita. Check your connection and try again.', 5000); return; }
   resetDoc();
   DOC = { kind: 'gita', title: 'Bhagavad Gita', pages: window.GITA_INDEX.length, key: 'gita', legacy: false };
   setTabs(false); renderDocCard(); renderToc();
-  await showPage(p0, startPage ? 0 : (pos && pos.i) || 0);
+  await showPage(p0, startPage ? (startIdx || 0) : (pos && pos.i) || 0);
   setPlayUI();
 }
 var LNAME = { hi: 'हिन्दी', en: 'English', sa: 'संस्कृतम्', bn: 'বাংলা', te: 'తెలుగు' };
@@ -1575,29 +1661,6 @@ async function openBook(id, startPage) {
   setPlayUI();
 }
 function storyMinutes(b) { return Math.max(1, Math.round(b.w / (b.lang === 'en' ? 150 : 120))); }
-var shelfCat = 'story';
-function buildStories(filter, cat) {
-  cat = cat || shelfCat; shelfCat = cat;
-  var all = window.LIBRARY.filter(function (b) { return (b.cat || 'story') === cat; }), langs = []; all.forEach(function (b) { if (langs.indexOf(b.lang) < 0) langs.push(b.lang); });
-  var sk = 'shelf.' + cat; filter = filter || store.get(sk, 'all'); if (filter !== 'all' && langs.indexOf(filter) < 0) filter = 'all';
-  var opts = [['all', 'All']].concat(langs.map(function (l) { return [l, esc(LNAME[l] || l)]; }));
-  var h = '<div class="group"><div class="row">' + seg('segShelf', opts, filter) + '<span class="hint">' + (cat === 'spiritual' ? 'Prayers, mantras and aartis in their traditional words. Please check them against your own printed copy.' : 'Moral, motivational and bedtime stories, retold in simple language. More languages can be added to the shelf.') + '</span></div><div id="shelfList">';
-  var list = all.filter(function (b) { return filter === 'all' || b.lang === filter; });
-  function card(b) {
-    return '<button type="button" class="story" data-id="' + esc(b.id) + '"><span class="cv" lang="' + esc(b.lang) + '" aria-hidden="true">' + esc(Array.from(b.title)[0]) + '</span><span class="tt"><b lang="' + esc(b.lang) + '">' + esc(b.title) + '</b><small lang="' + esc(b.lang) + '">' + esc(b.sub) + '</small><span class="meta">' + esc(LNAME[b.lang] || b.lang) + ' · ' + b.pg.length + (b.pg.length === 1 ? ' page' : ' pages') + ' · about ' + storyMinutes(b) + ' min</span></span></button>';
-  }
-  if (cat === 'spiritual') list.forEach(function (b) { h += card(b); });
-  else {
-    list.sort(function (a, b) { return b.w - a.w; });
-    [['Long reads for the night', 1400, 1e9], ['Break-time stories', 600, 1400], ['Quick stories', 0, 600]].forEach(function (g) {
-      var part = list.filter(function (b) { return b.w >= g[1] && b.w < g[2]; }); if (!part.length) return;
-      h += '<div class="shelf-h">' + g[0] + '</div>'; part.forEach(function (b) { h += card(b); });
-    });
-  }
-  el.panelBody.innerHTML = h + '</div></div>';
-  $('#segShelf').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; store.set(sk, b.dataset.v); buildStories(b.dataset.v, cat); });
-  $('#shelfList').addEventListener('click', function (e) { var b = e.target.closest('.story'); if (!b) return; closePanel(); openBook(b.dataset.id); });
-}
 async function openText(text) {
   resetDoc();
   DOC = { kind: 'text', title: 'Pasted text', pages: 1, key: 'text', legacy: false, text: text };
@@ -1642,7 +1705,7 @@ async function openPdf(file) {
     task.onProgress = function (p) { if (p && p.total) showLoading(true, 'Reading file…', Math.min(60, 60 * p.loaded / p.total)); };
     var pdf = await task.promise;
     var title = file.name.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ');
-    DOC = { kind: 'pdf', title: title, pages: pdf.numPages, pdf: pdf, key: file.name + '|' + file.size + '|' + pdf.numPages, legacy: false, name: file.name };
+    DOC = { kind: 'pdf', title: title, pages: pdf.numPages, pdf: pdf, key: file.name + '|' + file.size + '|' + pdf.numPages, legacy: false, name: file.name, file: file };
     // sample the first pages to see whether they use a legacy (non-Unicode) Devanagari font
     showLoading(true, 'Checking the text encoding…', 70);
     var sample = '', mode = S.repair;
@@ -1663,10 +1726,12 @@ async function openPdf(file) {
     if (saved && saved.p > 1) toast('Picked up where you left off, page ' + fmt(saved.p) + '.');
     else if (DOC.noText) toast('This PDF seems to be scanned images. Text reading needs a text layer.', 6000);
     else if (DOC.legacy) toast('Old Devanagari font detected. Repairing text as it is read.', 4500);
+    rememberPdf(file, DOC, !!(saved && saved.p > 1) || !!DOC.noText || !!DOC.legacy);
     loadOutline(pdf, DOC);
   } catch (e) {
     console.error(e);
     toast(e && e.name === 'PasswordException' ? 'This PDF is password protected.' : 'Could not open that file. Is it a valid PDF?', 5000);
+    if (!DOC) homeShow('home');
   } finally { showLoading(false); setPlayUI(); }
 }
 
@@ -1695,8 +1760,7 @@ function openPanel(kind) {
     el.panelTitle.textContent = 'Paste text to read';
     el.panelBody.innerHTML = '<div class="group paste-box"><div class="row"><label for="pasteTa">Text</label><textarea id="pasteTa" lang="hi" placeholder="यहाँ हिन्दी, संस्कृत या English text चिपकाएँ…"></textarea><span class="hint">Paragraphs are separated by a blank line.</span></div><button class="btn primary" id="pasteGo" type="button">Read this aloud</button></div>';
     $('#pasteGo').onclick = function () { var t = $('#pasteTa').value.trim(); if (!t) return toast('Paste some text first.'); closePanel(); openText(t).then(play); };
-  } else if (kind === 'stories') { el.panelTitle.textContent = 'Story shelf'; buildStories(null, 'story'); }
-  else if (kind === 'spiritual') { el.panelTitle.textContent = 'Spiritual shelf'; buildStories(null, 'spiritual'); }
+  }
   else if (kind === 'saved') { el.panelTitle.textContent = 'Bookmarks and highlights'; buildSaved(); }
   else if (kind === 'search') { el.panelTitle.textContent = 'Search'; buildSearch(); }
   else buildSettings();
@@ -1707,7 +1771,7 @@ function openPanel(kind) {
 var sheetPushed = false, narrow = window.matchMedia ? matchMedia('(max-width: 860px)') : { matches: false };
 function pushSheet() { if (narrow.matches && !sheetPushed) { try { history.pushState({ vsheet: 1 }, ''); sheetPushed = true; } catch (e) {} } }
 function popSheet() { if (sheetPushed) { sheetPushed = false; try { history.back(); } catch (e) {} } }
-function setNav(cur) { Array.prototype.forEach.call(el.tabbar.querySelectorAll('button'), function (b) { b.setAttribute('aria-current', b.dataset.go === cur ? 'page' : 'false'); }); }
+function setNav(cur) { if (cur === 'reader' && el.home && !el.home.hidden) cur = 'library'; Array.prototype.forEach.call(el.tabbar.querySelectorAll('button'), function (b) { b.setAttribute('aria-current', b.dataset.go === cur ? 'page' : 'false'); }); }
 function closePanel(fromPop) {
   el.panel.classList.remove('open'); el.panel.setAttribute('aria-hidden', 'true');
   scrimCheck();
@@ -1754,6 +1818,8 @@ function buildSettings() {
     '<div class="row"><label for="rate">Speed <span class="val" id="rateV">' + S.rate.toFixed(2) + '×</span></label><input type="range" id="rate" min="0.5" max="1.6" step="0.05" value="' + S.rate + '"><span class="hint">Around 0.85 to 0.95 suits scripture best.</span></div>' +
     '<div class="row"><label for="gap">Pause between lines <span class="val" id="gapV">' + S.gap + ' ms</span></label><input type="range" id="gap" min="0" max="1500" step="50" value="' + S.gap + '"></div>' +
     '<div class="row"><label class="toggle"><input type="checkbox" id="autoAdv2"' + (S.auto ? ' checked' : '') + '>Continue to the next page automatically</label></div>' +
+    '<div class="row"><span class="lab">When a story, book or PDF ends</span>' + seg('segAfter', [['ask', 'Ask me'], ['auto', 'Play next'], ['stop', 'Stop']], S.after) + '<span class="hint">The Gita always moves on to the next chapter by itself. Nothing continues after the sleep timer ends.</span></div>' +
+    '<div class="row"><label class="toggle"><input type="checkbox" id="autoRm"' + (S.autoRemove ? ' checked' : '') + '>Remove a PDF’s saved copy when I finish it</label><span class="hint">Saves space on this device. You get a few seconds to choose Keep it.</span></div>' +
     '<div class="row"><label class="toggle"><input type="checkbox" id="lockPlay"' + (S.lock ? ' checked' : '') + '>Keep playing when the screen is locked</label><span class="hint" id="lockHint"></span></div>' +
     '<div class="row"><span class="lab">Language</span>' + seg('segLang', [['auto', 'Auto'], ['hi', 'Hindi'], ['sa', 'Sanskrit'], ['en', 'English']], S.lang) + '<span class="hint">Auto reads Devanagari with the Hindi voice and Latin text with the English voice.</span></div></div>';
   h += '<div class="group"><h3>Reading</h3>' +
@@ -1775,6 +1841,7 @@ function buildSettings() {
   bindSeg('#segPlayer', 'player', applyPlayer);
   bindSeg('#segMode', 'mode', function () { applyTheme(); $('#swatches').innerHTML = swatchHTML(); });
   $('#swatches').addEventListener('click', function (e) { var b = e.target.closest('.swatch'); if (!b) return; S.palette = b.dataset.pal; save('palette'); applyTheme(); $('#swatches').innerHTML = swatchHTML(); });
+  bindSeg('#segAfter', 'after'); $('#autoRm').onchange = function (e) { S.autoRemove = e.target.checked; save('autoRemove'); };
   bindSeg('#segRepair', 'repair', function () { if (DOC && DOC.kind === 'pdf') toast('Repair setting changes apply the next time you open the PDF.'); });
   function lockHint() { var h = $('#lockHint'), pk = (S.engine || 'browser') !== 'browser'; h.textContent = S.lock ? (pk ? 'On. The screen may turn off and reading continues. Use the lock-screen controls to pause or skip.' : 'On, but your device voice usually stops when the phone locks. Switch Voice source to Natural pack for locked-screen playback.') : 'Off. The screen stays awake while reading, which works with every voice.'; }
   $('#lockPlay').onchange = function (e) { S.lock = e.target.checked; save('lock'); if (S.lock && wake) { try { wake.release(); } catch (x) {} wake = null; } else if (P.playing) keepAwake(); lockHint(); };
@@ -1791,7 +1858,7 @@ function buildSettings() {
   $('#prAdd').onclick = function () { var a = $('#prA').value.trim(), b = $('#prB').value.trim(); if (!a || !b) return toast('Fill both boxes.'); PRON.push([a, b]); store.set('pron', PRON); $('#prA').value = ''; $('#prB').value = ''; prList(); applyPronNow(); toast('Saved.', 1500); };
   $('#prList').onclick = function (e) { var r = e.target.closest('[data-pr]'); if (!r) return; PRON.splice(+r.dataset.pr, 1); store.set('pron', PRON); prList(); applyPronNow(); };
   (async function () { var t = ''; try { var est = await navigator.storage.estimate(); t = 'This app uses about ' + Math.round((est.usage || 0) / 1048576) + ' MB on this device (voices, offline files and your reading data).'; } catch (e) { t = 'Storage information is not available in this browser.'; } var n = $('#stoInfo'); if (n) n.textContent = t; })();
-  $('#clrData').onclick = function () { if (!confirm('Clear all bookmarks, highlights, reading stats and the reading history? Downloaded voices are kept.')) return; saved = []; ST = { days: {} }; store.set('saved', saved); store.set('stats', ST); try { localStorage.removeItem('vachak.last'); Object.keys(localStorage).forEach(function (k) { if (k.indexOf('vachak.pos.') === 0) localStorage.removeItem(k); }); } catch (e) {} renderSavedCount(); renderDay(); renderContinue(); applyHl(); updateBm(); buildSettings(); toast('Cleared.'); };
+  $('#clrData').onclick = function () { if (!confirm('Clear all bookmarks, highlights, reading stats and the reading history? Downloaded voices are kept.')) return; saved = []; ST = { days: {} }; store.set('saved', saved); store.set('stats', ST); try { localStorage.removeItem('vachak.last'); localStorage.removeItem('vachak.prog'); PROG = {}; Object.keys(localStorage).forEach(function (k) { if (k.indexOf('vachak.pos.') === 0) localStorage.removeItem(k); }); } catch (e) {} renderSavedCount(); renderDay(); renderContinue(); applyHl(); updateBm(); buildSettings(); toast('Cleared.'); };
   $('#testV').onclick = async function () {
     var was = P.playing; if (was) pause();
     var t = ++P.token; stopAudio();
@@ -1827,10 +1894,332 @@ function syncRate() { el.rateSel.value = String(closestRate(S.rate)); }
 function closestRate(r) { var a = [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5], b = a[0]; a.forEach(function (x) { if (Math.abs(x - r) < Math.abs(b - r)) b = x; }); return b; }
 function closeRail(fromPop) { el.rail.classList.remove('open'); scrimCheck(); setNav(el.panel.classList.contains('open') ? 'settings' : 'reader'); if (fromPop !== true) popSheet(); }
 
+/* ---------- progress, covers, personal collection, home ---------- */
+var PROG = store.get('prog', {}); if (!PROG || typeof PROG !== 'object' || Array.isArray(PROG)) PROG = {};
+function progSave() { store.set('prog', PROG); }
+function progSet(k, o) { var x = PROG[k] || (PROG[k] = {}); for (var q in o) x[q] = o[q]; x.t = Date.now(); progSave(); }
+function progPct(k) { var o = PROG[k]; return !o ? 0 : o.done ? 100 : Math.max(0, Math.min(99, Math.round((+o.f || 0) * 100))); }
+function forget(key) {
+  delete PROG[key]; progSave();
+  try { localStorage.removeItem('vachak.pos.' + key); } catch (e) {}
+  var l = store.get('last', null); if (l && l.key === key) { try { localStorage.removeItem('vachak.last'); } catch (e) {} }
+}
+var GCUM = (function () { var c = [0], t = 0; window.GITA_INDEX.forEach(function (x) { t += x.count; c.push(t); }); return c; })(), GTOT = GCUM[GCUM.length - 1];
+function inFrac() { var m = P.model; return m && m.units.length ? Math.min(1, P.idx / m.units.length) : 0; }
+function docFrac() {
+  if (!DOC) return 0;
+  var f = inFrac(), gi = window.GITA_INDEX[P.page - 1];
+  if (DOC.kind === 'gita' && gi) return Math.min(1, (GCUM[P.page - 1] + f * gi.count) / GTOT);
+  return Math.min(1, ((P.page - 1) + f) / Math.max(1, DOC.pages));
+}
+function noteProg() {
+  if (!DOC || DOC.kind === 'text' || DOC.removed) return;
+  var f = docFrac(), o = PROG[DOC.key];
+  if (DOC.kind === 'gita') { var c = PROG['gita:' + P.page]; if (!(c && c.done)) progSet('gita:' + P.page, { f: inFrac(), i: P.idx }); }
+  if (o && o.done && f >= 0.9) return;
+  progSet(DOC.key, { f: f, p: P.page, i: P.idx, done: false });
+}
+function gitaReset() {
+  Object.keys(PROG).forEach(function (k) { if (k === 'gita' || k.indexOf('gita:') === 0) delete PROG[k]; }); progSave();
+  forget('gita');
+}
+
+/* generated covers: no images are stored, each title gets a colour and a pattern from its name */
+var CV_COL = ['#0F7A86', '#0A5563', '#2F6F73', '#5B4B8A', '#8A4B2F', '#3C5359'], W_ = 'rgba(255,255,255,';
+var CV_PAT = [
+  ['radial-gradient(circle, ' + W_ + '0.22) 0 3px, transparent 3.5px)', '18px 18px', '0 0'],
+  ['repeating-linear-gradient(135deg, ' + W_ + '0.15) 0 5px, transparent 5px 14px)', 'auto', '0 0'],
+  ['repeating-radial-gradient(circle at 100% 0%, ' + W_ + '0.18) 0 3px, transparent 3px 11px)', 'auto', '0 0'],
+  ['linear-gradient(45deg, ' + W_ + '0.13) 25%, transparent 25%, transparent 75%, ' + W_ + '0.13) 75%), linear-gradient(45deg, ' + W_ + '0.13) 25%, transparent 25%, transparent 75%, ' + W_ + '0.13) 75%)', '22px 22px', '0 0, 11px 11px'],
+  ['linear-gradient(' + W_ + '0.14) 1px, transparent 1px), linear-gradient(90deg, ' + W_ + '0.14) 1px, transparent 1px)', '16px 16px', '0 0'],
+  ['radial-gradient(circle at 100% 100%, ' + W_ + '0.18) 0 14px, transparent 15px), radial-gradient(circle at 100% 100%, ' + W_ + '0.12) 0 30px, transparent 31px)', 'auto', '0 0']
+];
+function hash32(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function coverStyle(seed) { var h = hash32(seed), p = CV_PAT[h % CV_PAT.length]; return 'background-color:' + CV_COL[(h >>> 3) % CV_COL.length] + ';background-image:' + p[0] + ';background-size:' + p[1] + ';background-position:' + p[2]; }
+
+/* ---------- Personal collection: PDFs kept in this browser (IndexedDB) ---------- */
+var PDFS = (function () { var a = store.get('pdfs', []); return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.key === 'string' && typeof x.name === 'string'; }) : []; })();
+function pdfsSave() { store.set('pdfs', PDFS); }
+function pdfIdx(key) { for (var i = 0; i < PDFS.length; i++) if (PDFS[i].key === key) return i; return -1; }
+var idbP = null;
+function idb() {
+  if (!idbP) idbP = new Promise(function (res, rej) {
+    if (!window.indexedDB) return rej(new Error('IndexedDB is not available'));
+    var r = indexedDB.open('vachak', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('pdfs', { keyPath: 'key' }); };
+    r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+  }).catch(function (e) { idbP = null; throw e; });
+  return idbP;
+}
+function idbDo(mode, fn) {
+  return idb().then(function (db) { return new Promise(function (res, rej) {
+    var tx = db.transaction('pdfs', mode), rq = fn(tx.objectStore('pdfs'));
+    tx.oncomplete = function () { res(rq && rq.result); }; tx.onerror = tx.onabort = function () { rej(tx.error || new Error('Storage error')); };
+  }); });
+}
+function pdfMeta(d, file) { return { key: d.key, name: file.name, title: d.title, size: file.size, pages: d.pages, added: Date.now(), opened: Date.now() }; }
+async function rememberPdf(file, d, quiet) {
+  var i = pdfIdx(d.key);
+  if (i >= 0) { PDFS[i].opened = Date.now(); pdfsSave(); return; }
+  try {
+    await idbDo('readwrite', function (s) { return s.put({ key: d.key, blob: file }); });
+    PDFS.push(pdfMeta(d, file)); pdfsSave();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    if (!quiet) toast('Saved to your Personal collection.');
+  } catch (e) { toast('Could not keep a copy on this device (storage may be full). You can still read it now.', 5500); }
+}
+async function openStored(key) {
+  var rec = null; try { rec = await idbDo('readonly', function (s) { return s.get(key); }); } catch (e) {}
+  if (!rec || !rec.blob) { toast('That PDF is no longer stored here. Please add it again.', 5000); var i = pdfIdx(key); if (i >= 0) { PDFS.splice(i, 1); pdfsSave(); } if (!el.home.hidden) renderHome(); return; }
+  var m = PDFS[pdfIdx(key)];
+  await openPdf(new File([rec.blob], (m && m.name) || 'document.pdf', { type: 'application/pdf' }));
+}
+async function removePdf(key) {
+  try { await idbDo('readwrite', function (s) { return s.delete(key); }); } catch (e) {}
+  var i = pdfIdx(key); if (i >= 0) { PDFS.splice(i, 1); pdfsSave(); }
+  forget(key);
+}
+async function keepPdf(d) {
+  try { await idbDo('readwrite', function (s) { return s.put({ key: d.key, blob: d.file }); }); if (pdfIdx(d.key) < 0) { PDFS.push(pdfMeta(d, d.file)); pdfsSave(); } d.removed = false; toast('Kept in your Personal collection.'); }
+  catch (e) { toast('Could not keep it. Storage may be full.', 4500); }
+}
+
+/* ---------- snackbar and action sheet ---------- */
+var snackT;
+function snackHide() { clearTimeout(snackT); el.snack.classList.remove('show'); }
+function snack(msg, btns, ms) {
+  el.snackMsg.textContent = msg; el.snackBtns.innerHTML = '';
+  (btns || []).forEach(function (b) { var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0]; x.onclick = function () { snackHide(); b[1](); }; el.snackBtns.appendChild(x); });
+  el.snack.classList.add('show'); clearTimeout(snackT); if (ms) snackT = setTimeout(snackHide, ms);
+}
+function asClose() { el.asheet.hidden = true; }
+function asOpen(title, btns) {
+  el.asTitle.textContent = title; el.asBtns.innerHTML = '';
+  btns.forEach(function (b) {
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = b[0]; if (b[2]) x.className = b[2];
+    x.onclick = function () { if (b[3] && x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = b[3]; return; } asClose(); b[1](); };
+    el.asBtns.appendChild(x);
+  });
+  el.asheet.hidden = false; var f = el.asBtns.querySelector('button'); if (f) f.focus();
+}
+el.asheet.onclick = function (e) { if (e.target === el.asheet) asClose(); };
+
+/* ---------- what plays next ---------- */
+function nextUp(d) {
+  function mk(name, fn) { return { name: name, open: fn }; }
+  if (d.kind === 'book') {
+    var b = d.book, cat = b.cat || 'story';
+    var list = window.LIBRARY.filter(function (x) { return (x.cat || 'story') === cat && (cat === 'spiritual' || x.lang === b.lang); });
+    for (var j = list.map(function (x) { return x.id; }).indexOf(b.id) + 1; j < list.length; j++) {
+      if (!(PROG['book:' + list[j].id] || {}).done) return (function (x) { return mk(x.title, function () { return openBook(x.id); }); })(list[j]);
+    }
+    return null;
+  }
+  if (d.kind === 'pdf') {
+    for (var k = pdfIdx(d.key) + 1; k < PDFS.length; k++) {
+      if (!(PROG[PDFS[k].key] || {}).done) return (function (x) { return mk(x.title, function () { return openStored(x.key); }); })(PDFS[k]);
+    }
+  }
+  return null;
+}
+async function onFinished() {
+  var d = DOC; if (!d) return;
+  if (d.kind === 'text') { toast('Reached the end.'); return; }
+  progSet(d.key, { f: 1, done: true, p: d.pages });
+  if (d.kind === 'gita') {
+    progSet('gita:' + d.pages, { f: 1, done: true });
+    snack('The Bhagavad Gita is complete. You have heard all 18 chapters.', [['Start again', function () { gitaReset(); openGita(1).then(play); }], ['Home', function () { homeShow('home'); }]]);
+    return;
+  }
+  var nx = nextUp(d), rm = d.kind === 'pdf' && S.autoRemove && pdfIdx(d.key) >= 0, t = '“' + d.title + '”';
+  if (rm) { await removePdf(d.key); d.removed = true; }
+  var keep = ['Keep it', function () { keepPdf(d); }];
+  if (nx && S.after === 'auto') { await nx.open(); play(); if (rm) snack('Finished ' + t + '. Its saved copy was removed.', [keep], 10000); return; }
+  if (nx && S.after === 'ask') {
+    snack('Finished ' + t + (rm ? ' and removed its saved copy' : '') + '. Play next: “' + nx.name + '”?', [['Play next', function () { nx.open().then(play); }]].concat(rm ? [keep] : [], [['Not now', function () {}]]));
+    return;
+  }
+  if (rm) snack('Finished ' + t + '. Its saved copy was removed to free space.', [keep], 10000);
+  else toast('Finished ' + t + '.' + (nx ? '' : ' That was the last one on this shelf.'), 4500);
+}
+
+/* ---------- home and shelf screens ---------- */
+var H = { view: 'home', pushed: false };
+var LEN = { hi: 'Hindi', en: 'English', bn: 'Bengali', sa: 'Sanskrit', te: 'Telugu' };
+function icon(id) { return '<svg aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+function hHead(o) {
+  var left = o.back ? '<button class="ib" type="button" data-act="back" aria-label="Back">' + icon('i-left') + '</button>' : '';
+  var mid = o.brand ? '<div class="h-brand"><span class="m" lang="hi">वाचक</span><span class="n">Vachak</span></div>'
+    : '<div class="h-title"><b' + (o.lang ? ' lang="' + o.lang + '"' : '') + '>' + esc(o.title) + '</b><small>' + esc(o.sub || '') + '</small></div>';
+  var right = (DOC ? '<button class="ib" type="button" data-act="reader" aria-label="Back to the reader">' + icon('i-book') + '</button>' : '') + '<button class="ib" type="button" data-act="settings" aria-label="Settings">' + icon('i-gear') + '</button>';
+  return '<div class="h-head">' + left + mid + right + '</div>';
+}
+function tile(o) {
+  return '<div class="tile"><button type="button" class="tcv' + (o.big ? ' gt' : '') + '" data-open="' + esc(o.open) + '" style="' + o.cover + '" aria-label="' + esc(o.title + ', ' + o.lab) + '">' +
+    (o.big ? '<span class="tn" aria-hidden="true">' + o.big + '</span>' : '') + '<span class="tt" lang="' + esc(o.lang || 'hi') + '">' + esc(o.title) + '</span></button>' +
+    (o.menu ? '<button type="button" class="tmenu" data-menu="' + esc(o.menu) + '" aria-label="Options for ' + esc(o.title) + '">⋯</button>' : '') +
+    '<div class="tbar" aria-hidden="true"><i style="width:' + o.pct + '%"></i></div><span class="tlab">' + esc(o.lab) + '</span></div>';
+}
+function bookTile(b) {
+  var k = 'book:' + b.id, p = progPct(k), o = PROG[k];
+  return tile({ open: 'book:' + b.id, cover: coverStyle(b.id), title: b.title, lang: b.lang, pct: p, lab: o && o.done ? 'Finished' : p > 0 ? p + '% read' : storyMinutes(b) + ' min' });
+}
+function libOf(cat) { return window.LIBRARY.filter(function (b) { return (b.cat || 'story') === cat; }); }
+function doneCount(list) { return list.filter(function (b) { return (PROG['book:' + b.id] || {}).done; }).length; }
+function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 1.05e7 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function contInfo() {
+  var l = store.get('last', null); if (!l || !l.title) return null;
+  var key = l.key, f = PROG[key] ? (PROG[key].done ? 1 : +PROG[key].f || 0) : 0;
+  var can = l.kind === 'gita' || l.kind === 'book' || (l.kind === 'pdf' && pdfIdx(l.key) >= 0);
+  var gi = l.kind === 'gita' ? window.GITA_INDEX[(+l.p || 1) - 1] : null;
+  return { l: l, f: f, can: can, sub: l.kind === 'gita' ? 'Chapter ' + (+l.p || 1) + (gi ? ' · ' + gi.name : '') : 'Page ' + (+l.p || 1) + ' of ' + (+l.n || 0) };
+}
+function viewHome() {
+  var h = '<div class="h-wrap">' + hHead({ brand: true }), c = contInfo();
+  if (c) {
+    var pc = Math.round(c.f * 100);
+    h += '<div class="h-cont"><div class="tx"><span class="k">Continue reading</span><b' + (c.l.kind === 'book' ? ' lang="' + esc((window.LIBRARY.filter(function (x) { return x.id === c.l.id; })[0] || {}).lang || 'hi') + '"' : '') + '>' + esc(c.l.title) + '</b>' +
+      (c.can ? '<div class="pb"><i><u style="width:' + pc + '%"></u></i><span>' + pc + '%</span></div><span class="hint">' + esc(c.sub) + '</span>' : '<span class="hint">' + esc(c.sub) + ' · add this PDF again to continue</span>') + '</div>' +
+      (c.can ? '<button type="button" data-act="continue" aria-label="Continue reading">' + icon('i-play') + '</button>' : '') + '</div>';
+  }
+  var st = libOf('story'), sp = libOf('spiritual'), gp = progPct('gita');
+  var boxes = [
+    ['gita', 'गीता', 'Bhagavad Gita', '18 chapters · ' + (gp ? gp + '% heard' : '701 verses'), gp],
+    ['story', 'कथा', 'Stories', st.length + ' stories · ' + doneCount(st) + ' finished', st.length ? doneCount(st) * 100 / st.length : 0],
+    ['spiritual', 'ॐ', 'Spiritual', sp.length + ' prayers, mantras, aartis', sp.length ? doneCount(sp) * 100 / sp.length : 0],
+    ['personal', 'संग्रह', 'Personal collection', PDFS.length ? PDFS.length + (PDFS.length === 1 ? ' PDF' : ' PDFs') + ' on this device' : 'Add your own PDFs', 0]
+  ];
+  h += '<div class="h-boxes">' + boxes.map(function (b) {
+    return '<button type="button" class="h-box" data-go="' + b[0] + '" style="' + coverStyle('box:' + b[0]) + '"><span class="gl" lang="hi" aria-hidden="true">' + b[1] + '</span><span class="bt"><b>' + b[2] + '</b><small>' + esc(b[3]) + '</small>' +
+      (b[4] > 0 ? '<span class="pbar" aria-hidden="true"><i style="width:' + Math.round(b[4]) + '%"></i></span>' : '') + '</span></button>';
+  }).join('') + '</div>';
+  h += '<div class="h-quick"><button type="button" class="h-chip" data-act="saved">Bookmarks and highlights</button><button type="button" class="h-chip" data-act="paste">Paste text</button>' + (DOC ? '<button type="button" class="h-chip" data-act="searchbook">Search this book</button>' : '') + '</div></div>';
+  return h;
+}
+function viewGita() {
+  var h = '<div class="h-wrap">' + hHead({ back: true, title: 'भगवद् गीता', lang: 'hi', sub: '18 chapters · 701 verses' }), g = PROG.gita, p = store.get('pos.gita', null);
+  if (g && p) {
+    var gi = window.GITA_INDEX[(+p.p || 1) - 1], pc = progPct('gita');
+    h += '<div class="h-cont"><div class="tx"><span class="k">Continue</span><b>Chapter ' + (+p.p || 1) + (gi ? ' · ' + esc(gi.name) : '') + '</b><div class="pb"><i><u style="width:' + pc + '%"></u></i><span>' + pc + '%</span></div></div><button type="button" data-act="gcont" aria-label="Continue the Gita">' + icon('i-play') + '</button></div>';
+  }
+  h += '<div class="h-grid">' + window.GITA_INDEX.map(function (c) {
+    var o = PROG['gita:' + c.n], pct = !o ? 0 : o.done ? 100 : Math.round((+o.f || 0) * 100);
+    return tile({ open: 'gita:' + c.n, cover: coverStyle('gita' + c.n), big: c.n, title: c.name, pct: pct, lab: o && o.done ? 'Finished' : pct > 0 ? 'Verse ' + Math.max(1, Math.round(o.f * c.count)) + ' of ' + c.count : c.count + ' verses' });
+  }).join('') + '</div>';
+  if (g || Object.keys(PROG).some(function (k) { return k.indexOf('gita:') === 0; })) h += '<button type="button" class="h-btn link" data-act="reset:gita">Reset Gita progress</button>';
+  return h + '</div>';
+}
+function viewStories() {
+  var all = libOf('story'), langs = []; all.forEach(function (b) { if (langs.indexOf(b.lang) < 0) langs.push(b.lang); });
+  var order = ['hi', 'en', 'bn']; langs.sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 9 : x) - (y < 0 ? 9 : y); });
+  var h = '<div class="h-wrap">' + hHead({ back: true, title: 'Stories', sub: all.length + ' stories · ' + doneCount(all) + ' finished' });
+  h += '<div class="h-quick">' + langs.map(function (l, i) { return '<button type="button" class="h-chip' + (i === 0 ? ' on' : '') + '" data-act="scroll:' + l + '">' + (LEN[l] || l) + ' · ' + all.filter(function (b) { return b.lang === l; }).length + '</button>'; }).join('') + '</div>';
+  langs.forEach(function (l) {
+    var part = all.filter(function (b) { return b.lang === l; });
+    h += '<section class="h-sec" id="sec-' + l + '"><h3>' + (LEN[l] || l) + '<small lang="' + l + '">' + esc(LNAME[l] || '') + '</small></h3><div class="h-grid">' + part.map(bookTile).join('') + '</div></section>';
+  });
+  if (doneCount(all) || all.some(function (b) { return PROG['book:' + b.id]; })) h += '<button type="button" class="h-btn link" data-act="reset:story">Reset all story progress</button>';
+  return h + '</div>';
+}
+function viewSpiritual() {
+  var all = libOf('spiritual'), h = '<div class="h-wrap">' + hHead({ back: true, title: 'Spiritual', sub: 'Prayers, mantras and aartis' });
+  h += '<div class="h-grid">' + all.map(bookTile).join('') + '</div><p class="h-foot">Traditional words, kept simple. Please check them against your own printed copy.</p>';
+  if (all.some(function (b) { return PROG['book:' + b.id]; })) h += '<button type="button" class="h-btn link" data-act="reset:spiritual">Reset spiritual progress</button>';
+  return h + '</div>';
+}
+function viewPersonal() {
+  var tot = PDFS.reduce(function (a, x) { return a + (+x.size || 0); }, 0);
+  var h = '<div class="h-wrap">' + hHead({ back: true, title: 'Personal collection', sub: PDFS.length ? PDFS.length + (PDFS.length === 1 ? ' PDF · ' : ' PDFs · ') + fmtSize(tot) : 'Your own PDFs' });
+  h += '<button type="button" class="h-btn primary" data-act="add">Add a PDF</button>';
+  if (!PDFS.length) h += '<div class="h-empty"><b>Nothing here yet</b><span>PDFs you open are kept on this device, so you can continue where you stopped. They never leave your phone or computer.</span></div>';
+  else h += '<div class="h-grid">' + PDFS.slice().sort(function (a, b) { return (b.opened || 0) - (a.opened || 0); }).map(function (m) {
+    var p = progPct(m.key), o = PROG[m.key];
+    return tile({ open: 'pdf:' + m.key, menu: 'pdf:' + m.key, cover: coverStyle(m.key), title: m.title || m.name, lang: devRatio(m.title || '') > 0.3 ? 'hi' : 'en', pct: p, lab: o && o.done ? 'Finished' : p > 0 ? p + '% read' : (m.pages || '?') + ' pages · ' + fmtSize(+m.size || 0) });
+  }).join('') + '</div>';
+  h += '<div class="h-card"><div class="h-meter" aria-hidden="true"><i id="hMeter"></i></div><span class="hint" id="hMeterTxt">Checking storage…</span><span class="hint">' + (S.autoRemove ? 'A PDF’s saved copy is removed when you finish it (you can keep it). Change this in Settings.' : 'Saved PDFs stay until you remove them.') + '</span></div>';
+  if (PDFS.length > 1) h += '<button type="button" class="h-btn link" data-act="clearpdfs">Remove all saved PDFs</button>';
+  return h + '</div>';
+}
+function renderHome() {
+  var v = H.view;
+  el.homeView.innerHTML = v === 'gita' ? viewGita() : v === 'story' ? viewStories() : v === 'spiritual' ? viewSpiritual() : v === 'personal' ? viewPersonal() : viewHome();
+  if (v === 'personal') (async function () {
+    var t = 'Storage information is not available in this browser.', pc = 0;
+    try { var e = await navigator.storage.estimate(); pc = e.quota ? Math.max(1, Math.round(100 * (e.usage || 0) / e.quota)) : 0; t = 'This app uses about ' + fmtSize(e.usage || 0) + ' of ' + fmtSize(e.quota || 0) + ' available on this device.'; } catch (x) {}
+    var a = $('#hMeterTxt'), b = $('#hMeter'); if (a) a.textContent = t; if (b) b.style.width = pc + '%';
+  })();
+}
+function homeShow(view) {
+  H.view = view || 'home'; el.home.hidden = false; renderHome(); el.home.scrollTop = 0; setNav('library');
+}
+function homeHide() { el.home.hidden = true; setNav('reader'); }
+function homeGo(view) {
+  if (view !== 'home' && !H.pushed) { try { history.pushState({ vhome: 1 }, ''); H.pushed = true; } catch (e) {} }
+  H.view = view; renderHome(); el.home.scrollTop = 0;
+}
+window.addEventListener('popstate', function () {
+  if (H.pushed && !(history.state && history.state.vhome)) { H.pushed = false; if (!el.home.hidden) { H.view = 'home'; renderHome(); el.home.scrollTop = 0; } }
+});
+function openSpec(spec) {
+  var i = spec.indexOf(':'), kind = spec.slice(0, i), id = spec.slice(i + 1);
+  if (kind === 'gita') { var o = PROG['gita:' + id]; return openGita(+id, o && !o.done ? (+o.i || 0) : 0).then(play); }
+  if (kind === 'book') return openBook(id).then(play);
+  if (kind === 'pdf') return openStored(id).then(play);
+}
+function pdfMenu(key) {
+  var m = PDFS[pdfIdx(key)]; if (!m) return;
+  asOpen(m.title || m.name, [
+    [PROG[key] && PROG[key].done ? 'Read again from the start' : 'Continue reading', function () { if (PROG[key] && PROG[key].done) forget(key); openSpec('pdf:' + key); }],
+    ['Reset progress', function () { forget(key); renderHome(); toast('Progress reset.'); }],
+    ['Remove from this device', function () { removePdf(key).then(function () { if (DOC && DOC.key === key) DOC.removed = true; renderHome(); toast('Removed from this device.'); }); }, 'danger', 'Tap again to remove it for good'],
+    ['Cancel', function () {}]
+  ]);
+}
+function resetShelf(cat) {
+  if (!confirm('Reset your progress on this shelf? The stories themselves are not affected.')) return;
+  libOf(cat).forEach(function (b) { forget('book:' + b.id); }); renderHome();
+}
+el.homeView.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act],[data-open],[data-menu],[data-go]'); if (!t) return;
+  if (t.dataset.go) return homeGo(t.dataset.go);
+  if (t.dataset.open) return void openSpec(t.dataset.open);
+  if (t.dataset.menu) return pdfMenu(t.dataset.menu.slice(4));
+  var a = t.dataset.act;
+  if (a === 'back') { if (H.pushed) history.back(); else { H.view = 'home'; renderHome(); el.home.scrollTop = 0; } }
+  else if (a === 'reader') homeHide();
+  else if (a === 'settings') openPanel('settings');
+  else if (a === 'saved') openPanel('saved');
+  else if (a === 'paste') openPanel('paste');
+  else if (a === 'searchbook') openPanel('search');
+  else if (a === 'add') el.fileInput.click();
+  else if (a === 'gcont') openGita().then(play);
+  else if (a === 'continue') {
+    var l = store.get('last', null); if (!l) return;
+    if (DOC && DOC.key === l.key) { homeHide(); play(); }
+    else if (l.kind === 'gita') openGita().then(play);
+    else if (l.kind === 'book') openBook(l.id).then(play);
+    else if (l.kind === 'pdf') openStored(l.key).then(play);
+  }
+  else if (a.indexOf('scroll:') === 0) {
+    var n = document.getElementById('sec-' + a.slice(7)); Array.prototype.forEach.call(t.parentNode.children, function (x) { x.classList.toggle('on', x === t); });
+    if (n) n.scrollIntoView({ behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  else if (a === 'reset:gita') { if (confirm('Reset your Gita progress?')) { gitaReset(); renderHome(); } }
+  else if (a === 'reset:story') resetShelf('story');
+  else if (a === 'reset:spiritual') resetShelf('spiritual');
+  else if (a === 'clearpdfs') asOpen('Remove all saved PDFs?', [['Remove all ' + PDFS.length + ' PDFs from this device', function () { Promise.all(PDFS.slice().map(function (m) { return removePdf(m.key); })).then(function () { renderHome(); toast('Removed.'); }); }, 'danger', 'Tap again to remove them all'], ['Cancel', function () {}]]);
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.asheet.hidden) asClose(); });
+function setSeekLab(p, frac) {
+  var gi = window.GITA_INDEX[p - 1];
+  el.seekWhere.textContent = !DOC ? '' : DOC.kind === 'gita' ? 'Chapter ' + p + (gi ? ' · ' + gi.name : '') : 'Page ' + fmt(p) + ' of ' + fmt(DOC.pages);
+  el.seekPct.textContent = Math.round(frac * 100) + '%';
+}
+
 /* ---------- events ---------- */
 el.openBtn.onclick = function () { el.fileInput.click(); };
 el.fileInput.onchange = function () { var f = el.fileInput.files[0]; if (f) { openPdf(f); closeRail(); } el.fileInput.value = ''; };
-el.libGita.onclick = function () { openGita(); closeRail(); };
+el.libHome.onclick = function () { closeRail(); homeShow('home'); };
 renderDay(); renderSavedCount(); renderContinue();
 (async function () {
   var sv; try { sv = await slokaOfDay(); } catch (e) { return; }
@@ -1839,13 +2228,10 @@ renderDay(); renderSavedCount(); renderContinue();
   var tw = document.querySelector('.toc-wrap'); tw.parentNode.insertBefore(d, tw);
   document.getElementById('slokaGo').onclick = function () { gotoVerse(c.n, v[0]); };
 })();
-(function () { var a = window.LIBRARY, c = { story: 0, spiritual: 0 }, L = {}; a.forEach(function (b) { c[b.cat || 'story']++; if ((b.cat || 'story') === 'story') L[b.lang] = 1; }); el.libStoriesSub.textContent = c.story + ' stories · ' + Object.keys(L).map(function (l) { return LNAME[l] || l; }).join(', '); el.libSpiritualSub.textContent = c.spiritual + ' texts · Hanuman Chalisa, mantras, aartis'; })();
-el.libSpiritual.onclick = function () { closeRail(true); openPanel('spiritual'); };
 el.libSaved.onclick = function () { closeRail(true); openPanel('saved'); };
 el.libSearch.onclick = function () { closeRail(true); openPanel('search'); };
 el.srchBtn.onclick = function () { openPanel('search'); };
 el.bmBtn.onclick = function () { toggleSaved(0); };
-el.libStories.onclick = function () { closeRail(true); openPanel('stories'); };
 el.libPaste.onclick = function () { closeRail(true); openPanel('paste'); };
 function applyRail() {
   var c = S.rail === 'collapsed' && !narrow.matches, lab = narrow.matches ? 'Open library' : (c ? 'Show library' : 'Hide library');
@@ -1865,9 +2251,13 @@ el.pgPrev.onclick = function () { jump(P.page - 1, 0); };
 el.pgNext.onclick = function () { jump(P.page + 1, 0); };
 el.pgInput.onchange = function () { var n = parseInt(el.pgInput.value.replace(/[^\d]/g, ''), 10); if (n) jump(n, 0); else updateNow(); };
 el.pgInput.onfocus = function () { el.pgInput.select(); };
-function seekTarget() { var n = DOC ? DOC.pages : 1, pos = (+el.seek.value / 1000) * n, p = Math.min(n, Math.floor(pos) + 1); return { n: n, p: p, f: Math.max(0, Math.min(1, pos - (p - 1))) }; }
+function seekTarget() {
+  var n = DOC ? DOC.pages : 1, v = +el.seek.value / 1000;
+  if (DOC && DOC.kind === 'gita') { var gp = v * GTOT, c = 0; while (c < n - 1 && gp >= GCUM[c + 1]) c++; return { n: n, p: c + 1, f: Math.max(0, Math.min(1, (gp - GCUM[c]) / window.GITA_INDEX[c].count)) }; }
+  var pos = v * n, p = Math.min(n, Math.floor(pos) + 1); return { n: n, p: p, f: Math.max(0, Math.min(1, pos - (p - 1))) };
+}
 el.seek.addEventListener('pointerdown', function () { seekDrag = true; });
-el.seek.oninput = function () { seekDrag = true; var t = seekTarget(); el.pgInput.value = t.p; el.seek.style.setProperty('--pct', (+el.seek.value / 10) + '%'); };
+el.seek.oninput = function () { seekDrag = true; var t = seekTarget(); el.pgInput.value = t.p; setSeekLab(t.p, +el.seek.value / 1000); el.seek.style.setProperty('--pct', (+el.seek.value / 10) + '%'); };
 el.seek.onchange = async function () {
   if (!DOC) { seekDrag = false; return; }
   var t = seekTarget(), m = await getModel(t.p), idx = Math.max(0, Math.min(m.units.length - 1, Math.floor(t.f * m.units.length)));
@@ -1879,9 +2269,9 @@ el.rateSel.onchange = function () { S.rate = +el.rateSel.value; save('rate'); if
 el.autoAdv.checked = S.auto; el.autoAdv.onchange = function () { S.auto = el.autoAdv.checked; save('auto'); var b = $('#autoAdv2'); if (b) b.checked = S.auto; };
 el.tabbar.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return; closePop(true);
-  if (b.dataset.go === 'library') { el.rail.classList.contains('open') ? closeRail() : openRail(); }
+  if (b.dataset.go === 'library') { closePanel(); closeRail(); homeShow('home'); }
   else if (b.dataset.go === 'settings') { el.panel.classList.contains('open') ? closePanel() : (closeRail(true), openPanel('settings')); }
-  else { closePanel(); closeRail(); }
+  else { closePanel(); closeRail(); if (DOC) homeHide(); else homeShow('home'); }
 });
 function dragSheet(handle, sheet, close) {
   var y0 = null, dy = 0;
@@ -2172,8 +2562,13 @@ if (PATHS.sw && 'serviceWorker' in navigator && /^https?:$/.test(location.protoc
 }
 if ('launchQueue' in window) launchQueue.setConsumer(async function (p) { if (p && p.files && p.files.length) { var f = await p.files[0].getFile(); openPdf(f); } });
 if (store.get('view', 'text') === 'page') P.view = 'text';
-openGita();
-window.__vachak = { openBook: openBook, Pack: Pack, P: P, S: S, play: play, pause: pause, jump: jump, openText: openText, get DOC() { return DOC; }, buildUnits: buildUnits, openPdf: openPdf };
+homeShow('home');
+(function () {
+  var sp = el.splash, rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, gone = false;
+  function out() { if (gone) return; gone = true; sp.classList.add('out'); setTimeout(function () { sp.hidden = true; }, rm ? 0 : 450); }
+  sp.onclick = out; setTimeout(out, rm ? 250 : 1000);
+})();
+window.__vachak = { homeShow: homeShow, PROG: PROG, get PDFS() { return PDFS; }, onFinished: onFinished, openStored: openStored, nextUp: nextUp, openGita: openGita, openBook: openBook, Pack: Pack, P: P, S: S, play: play, pause: pause, jump: jump, openText: openText, get DOC() { return DOC; }, buildUnits: buildUnits, openPdf: openPdf };
 })();
 </script>
 
