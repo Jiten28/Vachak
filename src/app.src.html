@@ -534,6 +534,14 @@ html, body { overscroll-behavior: none; }
 .seek-lab { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; color: var(--ink-3); }
 .seek-lab b { color: var(--accent-fg); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .snack { transition: none; } }
+/* roomier player and soft fades on the text area */
+.dock { padding: 16px 20px 16px; gap: 10px; }
+.seek { height: 24px; }
+.seek-lab { order: -2; padding: 0 2px; }
+:root[data-player="compact"] .seek { order: -1; height: 24px; margin: 2px 0 4px; width: 100%; }
+:root[data-player="compact"] .dock { padding: 16px 20px 16px; }
+.stage { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); padding-top: 34px; }
+@media (max-width: 860px) { .stage { padding: 34px 16px 48px; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-aLWnwLUKACpJIj3taPys3JPTckaS4SvzV9t+9Pj2YQk='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-67Ih7IWRA5DlKDcYJlya/Vf1sDKFnNwNO7DpSu+cZ+E='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vachak Reader</title>
@@ -581,6 +581,14 @@ html, body { overscroll-behavior: none; }
 .seek-lab { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; color: var(--ink-3); }
 .seek-lab b { color: var(--accent-fg); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .snack { transition: none; } }
+/* roomier player and soft fades on the text area */
+.dock { padding: 16px 20px 16px; gap: 10px; }
+.seek { height: 24px; }
+.seek-lab { order: -2; padding: 0 2px; }
+:root[data-player="compact"] .seek { order: -1; height: 24px; margin: 2px 0 4px; width: 100%; }
+:root[data-player="compact"] .dock { padding: 16px 20px 16px; }
+.stage { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); padding-top: 34px; }
+@media (max-width: 860px) { .stage { padding: 34px 16px 48px; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2111,7 +2119,7 @@ function viewHome() {
       (b[4] > 0 ? '<span class="pbar" aria-hidden="true"><i style="width:' + Math.round(b[4]) + '%"></i></span>' : '') + '</span></button>';
   }).join('') + '</div>';
   h += '<div class="h-quick"><button type="button" class="h-chip" data-act="saved">Bookmarks and highlights</button><button type="button" class="h-chip" data-act="paste">Paste text</button>' + (DOC ? '<button type="button" class="h-chip" data-act="searchbook">Search this book</button>' : '') + '</div></div>';
-  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build 8e35879 · screen ' + innerWidth + '×' + innerHeight + '</p></div>';
+  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build 6243240 · screen ' + innerWidth + '×' + innerHeight + '</p></div>';
 }
 function viewGita() {
   var h = '<div class="h-wrap">' + hHead({ back: true, title: 'भगवद् गीता', lang: 'hi', sub: '18 chapters · 701 verses' }), g = PROG.gita, p = store.get('pos.gita', null);
