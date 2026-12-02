@@ -2078,7 +2078,14 @@ el.homeView.addEventListener('click', function (e) {
   if (t.dataset.menu) return pdfMenu(t.dataset.menu.slice(4));
   var a = t.dataset.act;
   if (a === 'back') { if (H.pushed) history.back(); else { H.view = 'home'; renderHome(); el.home.scrollTop = 0; } }
-  else if (a === 'reader') homeHide();
+  else if (a === 'reader') {
+    var rl = store.get('last', null), rc = contInfo();
+    if ((rc && rc.live) || !rl || (DOC && DOC.key === rl.key)) homeHide();
+    else if (rl.kind === 'gita') openGita();
+    else if (rl.kind === 'book') openBook(rl.id);
+    else if (rl.kind === 'pdf') openStored(rl.key);
+    else homeHide();
+  }
   else if (a === 'settings') openPanel('settings');
   else if (a === 'saved') openPanel('saved');
   else if (a === 'paste') openPanel('paste');

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-67Ih7IWRA5DlKDcYJlya/Vf1sDKFnNwNO7DpSu+cZ+E='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-66Olk57Us9taX6SL+MBgCAl88at2sEpFSa7sVftTPcQ='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vachak Reader</title>
@@ -2119,7 +2119,7 @@ function viewHome() {
       (b[4] > 0 ? '<span class="pbar" aria-hidden="true"><i style="width:' + Math.round(b[4]) + '%"></i></span>' : '') + '</span></button>';
   }).join('') + '</div>';
   h += '<div class="h-quick"><button type="button" class="h-chip" data-act="saved">Bookmarks and highlights</button><button type="button" class="h-chip" data-act="paste">Paste text</button>' + (DOC ? '<button type="button" class="h-chip" data-act="searchbook">Search this book</button>' : '') + '</div></div>';
-  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build 6243240 · screen ' + innerWidth + '×' + innerHeight + '</p></div>';
+  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build e39613e · screen ' + innerWidth + '×' + innerHeight + '</p></div>';
 }
 function viewGita() {
   var h = '<div class="h-wrap">' + hHead({ back: true, title: 'भगवद् गीता', lang: 'hi', sub: '18 chapters · 701 verses' }), g = PROG.gita, p = store.get('pos.gita', null);
@@ -2208,7 +2208,14 @@ el.homeView.addEventListener('click', function (e) {
   if (t.dataset.menu) return pdfMenu(t.dataset.menu.slice(4));
   var a = t.dataset.act;
   if (a === 'back') { if (H.pushed) history.back(); else { H.view = 'home'; renderHome(); el.home.scrollTop = 0; } }
-  else if (a === 'reader') homeHide();
+  else if (a === 'reader') {
+    var rl = store.get('last', null), rc = contInfo();
+    if ((rc && rc.live) || !rl || (DOC && DOC.key === rl.key)) homeHide();
+    else if (rl.kind === 'gita') openGita();
+    else if (rl.kind === 'book') openBook(rl.id);
+    else if (rl.kind === 'pdf') openStored(rl.key);
+    else homeHide();
+  }
   else if (a === 'settings') openPanel('settings');
   else if (a === 'saved') openPanel('saved');
   else if (a === 'paste') openPanel('paste');
