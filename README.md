@@ -64,3 +64,9 @@ The stories on the shelf are original retellings written for this project. Pleas
 - **Personal collection** keeps PDFs you open in this browser's IndexedDB (metadata and progress in localStorage), so "continue where I stopped" works after a restart. Nothing leaves the device. A finished PDF's saved copy is removed automatically (Settings can turn this off) with a 10 second "Keep it" option. Each PDF has Reset progress and Remove from this device.
 - The bottom bar shows the percentage read and can be dragged. For the Gita it follows verses across all 18 chapters.
 - The Gita moves to the next chapter by itself and shows a "Gita complete" card at the end. For stories, spiritual items and PDFs the app asks "Play next: <name>?" (Settings: Ask me / Play next / Stop). Nothing continues after the sleep timer ends.
+
+## Search (step 4)
+- Search icon on Home and on every shelf screen (Ctrl/Cmd+K on a computer). Works offline.
+- Typo-tolerant, ignores nukta / anusvara / long-short vowel / ZWJ differences, matches word starts, and understands Roman spelling of Hindi words (krishna, dharma, karm yog) in both directions.
+- Type a verse number such as 2.47 to jump straight to it. Chips narrow it to Gita, Stories, Spiritual or My PDFs (PDF titles only; to search inside a PDF open it and use Search in this book).
+- "Search in this book" now uses the same fuzzy matching.

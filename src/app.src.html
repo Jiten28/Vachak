@@ -542,6 +542,26 @@ html, body { overscroll-behavior: none; }
 :root[data-player="compact"] .dock { padding: 16px 20px 16px; }
 .stage { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 34px), transparent 100%); padding-top: 34px; }
 @media (max-width: 860px) { .stage { padding: 34px 16px 48px; } }
+
+/* ---- global search ---- */
+.gs { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; }
+.gs[hidden] { display: none; }
+.gs-in { max-width: 720px; margin: 0 auto; padding: 10px 16px calc(28px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; align-content: start; }
+.gs-bar { display: flex; align-items: center; gap: 6px; margin: 0 -8px; padding: 6px 8px; position: sticky; top: 0; background: var(--bg); z-index: 2; }
+.gs-bar .ib { width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; border-radius: 22px; cursor: pointer; flex: none; }
+.gs-bar .ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gs-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--sheet); border-radius: 14px; padding: 0 14px; min-height: 48px; }
+.gs-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.gs-field svg { width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; flex: none; }
+.gs-field input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 1.05rem; color: var(--ink); padding: 12px 0; outline: 0; }
+.gs-out { display: grid; gap: 8px; }
+.gs-h { margin: 6px 2px 0; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.gs-row { display: grid; gap: 3px; text-align: left; width: 100%; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; color: var(--ink); cursor: pointer; }
+.gs-row.on, .gs-row:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--sheet)); }
+.gs-row b { font-weight: 600; overflow-wrap: anywhere; line-height: 1.55; }
+.gs-row small { color: var(--ink-2); }
+.gs mark { background: color-mix(in srgb, #F4C95D 60%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+@media (min-width: 861px) { .gs-in { padding-top: 36px; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -663,6 +683,7 @@ html, body { overscroll-behavior: none; }
 </div>
 
 <div class="home" id="home" hidden role="region" aria-label="Home"><div id="homeView"></div></div>
+<div class="gs" id="gs" hidden role="dialog" aria-label="Search"><div class="gs-in"><div class="gs-bar"><button class="ib" type="button" data-gs="close" aria-label="Close search"><svg aria-hidden="true"><use href="#i-left"/></svg></button><div class="gs-field"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="gsQ" placeholder="Search Gita, stories, prayers…" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-controls="gsOut" aria-expanded="true" lang="hi"></div></div><div class="h-quick" id="gsChips"></div><div class="gs-out" id="gsOut" role="listbox" aria-live="polite"></div></div></div>
 <div class="asheet" id="asheet" hidden><div class="as-card" role="dialog" aria-modal="true" aria-labelledby="asTitle"><b id="asTitle"></b><div id="asBtns" style="display:grid;gap:8px"></div></div></div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackMsg"></span><span id="snackBtns"></span></div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
@@ -1925,7 +1946,7 @@ function hHead(o) {
   var left = o.back ? '<button class="ib" type="button" data-act="back" aria-label="Back">' + icon('i-left') + '</button>' : '';
   var mid = o.brand ? '<div class="h-brand"><span class="m" lang="hi">वाचक</span><span class="n">Vachak</span></div>'
     : '<div class="h-title"><b' + (o.lang ? ' lang="' + o.lang + '"' : '') + '>' + esc(o.title) + '</b><small>' + esc(o.sub || '') + '</small></div>';
-  var right = (DOC ? '<button class="ib" type="button" data-act="reader" aria-label="Back to the reader">' + icon('i-book') + '</button>' : '') + '<button class="ib" type="button" data-act="settings" aria-label="Settings">' + icon('i-gear') + '</button>';
+  var right = '<button class="ib" type="button" data-act="gsearch" aria-label="Search">' + icon('i-search') + '</button>' + (DOC ? '<button class="ib" type="button" data-act="reader" aria-label="Back to the reader">' + icon('i-book') + '</button>' : '') + '<button class="ib" type="button" data-act="settings" aria-label="Settings">' + icon('i-gear') + '</button>';
   return '<div class="h-head">' + left + mid + right + '</div>';
 }
 function tile(o) {
@@ -2086,6 +2107,7 @@ el.homeView.addEventListener('click', function (e) {
     else if (rl.kind === 'pdf') openStored(rl.key);
     else homeHide();
   }
+  else if (a === 'gsearch') gsOpen({ gita: 'gita', story: 'story', spiritual: 'spiritual', personal: 'pdf' }[H.view] || 'all');
   else if (a === 'settings') openPanel('settings');
   else if (a === 'saved') openPanel('saved');
   else if (a === 'paste') openPanel('paste');
@@ -2326,6 +2348,7 @@ window.addEventListener('keydown', function (e) {
 })();
 window.addEventListener('keydown', function (e) {
   var tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'textarea' || tag === 'select', mac = document.documentElement.getAttribute('data-platform') === 'mac';
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); gsOpen(H.view === 'home' || el.home.hidden ? 'all' : ({ gita: 'gita', story: 'story', spiritual: 'spiritual', personal: 'pdf' }[H.view] || 'all')); return; }
   if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); openPanel('search'); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'm' || e.key === 'M') { e.preventDefault(); el.menuBtn.click(); }
@@ -2366,53 +2389,265 @@ function buildSaved() {
   };
 }
 
-/* ---------- search ---------- */
+/* ---------- search engine: one normaliser and one fuzzy matcher, used by both searches (offline) ---------- */
+var SE = (function () {
+  var WORD = /[\p{L}\p{M}\p{N}‌‍]+/gu, DEVR = /[ऀ-ॿ]/, BENR = /[ঀ-৿]/;
+  var NM = {}, WM = Object.create(null);
+  function scriptOf(s) { return DEVR.test(s) ? 'D' : BENR.test(s) ? 'B' : /[a-z]/.test(s) ? 'L' : 'O'; }
+  /* Fold the spelling variants people mix up: nukta, chandrabindu/anusvara/nasal conjunct, long/short i and u, sha/ssa, ZWJ, accents, case. */
+  function norm(w) {
+    var r = NM[w]; if (r !== undefined) return r;
+    var s = w.normalize('NFD').toLowerCase().replace(/[​-‍⁠﻿̀-़়ͯ॑-॔᳐-᳿]/g, '');
+    s = s.normalize('NFC').replace(/[ङञणनम]्(?=[क-ह])/g, 'ं').replace(/[ँঁ]/g, 'ं')
+      .replace(/ी/g, 'ि').replace(/ू/g, 'ु').replace(/ई/g, 'इ').replace(/ऊ/g, 'उ').replace(/ष/g, 'श').replace(/ळ/g, 'ल');
+    return (NM[w] = s);
+  }
+  var CM = { 'क': 'k', 'ख': 'k', 'ग': 'g', 'घ': 'g', 'ङ': 'n', 'च': 'c', 'छ': 'c', 'ज': 'j', 'झ': 'j', 'ञ': 'n', 'ट': 't', 'ठ': 't', 'ड': 'd', 'ढ': 'd', 'ण': 'n', 'त': 't', 'थ': 't', 'द': 'd', 'ध': 'd', 'न': 'n', 'प': 'p', 'फ': 'p', 'ब': 'b', 'भ': 'b', 'म': 'm', 'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 's', 'स': 's', 'ह': 'h', 'ं': 'n', 'ृ': 'r', 'ऋ': 'r' };
+  /* A loose consonant skeleton lets "krishna" find कृष्ण, and the other way round. */
+  function skel(n, sc) {
+    var s;
+    if (sc === 'D') { s = ''; n = n.replace(/ज्ञ/g, 'gy'); for (var i = 0; i < n.length; i++) { var c = n[i]; s += CM[c] || (c === 'g' || c === 'y' ? c : ''); } }
+    else if (sc === 'L') { s = n.replace(/sh/g, 's').replace(/([kgjtdpbc])h+/g, '$1').replace(/w/g, 'v').replace(/z/g, 'j').replace(/f/g, 'p').replace(/q/g, 'k').replace(/x/g, 'ks').replace(/[aeiou]/g, ''); }
+    else return '';
+    return s.replace(/(.)\1+/g, '$1');
+  }
+  function mk(n) { var o = WM[n]; if (!o) { var sc = scriptOf(n); o = WM[n] = { n: n, sc: sc, sk: skel(n, sc), ids: [] }; } return o; }
+  function dl(a, b, max) {
+    var la = a.length, lb = b.length; if (Math.abs(la - lb) > max) return max + 1; if (a === b) return 0;
+    var p2 = null, p = [], c, i, j; for (j = 0; j <= lb; j++) p[j] = j;
+    for (i = 1; i <= la; i++) {
+      c = [i]; var rm = i;
+      for (j = 1; j <= lb; j++) {
+        var v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+        if (i > 1 && j > 1 && a.charCodeAt(i - 1) === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) v = Math.min(v, p2[j - 2] + 1);
+        c[j] = v; if (v < rm) rm = v;
+      }
+      if (rm > max) return max + 1; p2 = p; p = c;
+    }
+    return p[lb];
+  }
+  function parse(raw) {
+    var ws = String(raw).match(WORD) || [], out = [];
+    ws.forEach(function (w) { var n = norm(w); if (n) out.push({ n: n, sc: scriptOf(n), sk: '', last: false, cm: {} }); });
+    out.forEach(function (q, i) { q.sk = skel(q.n, q.sc); q.last = i === out.length - 1; });
+    return out;
+  }
+  /* cost of a query word against one word of the text: 0 exact, small for a prefix, bigger for typos and spelling guesses, -1 for no match */
+  function tokCost(q, w) {
+    var a = q.n, b = w.n, la = a.length, lb = b.length;
+    if (a === b) return 0;
+    if (la >= 2 && lb > la && b.lastIndexOf(a, 0) === 0 && (q.last || la >= 3)) return 0.3 + Math.min(lb - la, 8) * 0.02;
+    if (la >= 3 && b.indexOf(a) > 0) return 0.9;
+    var m = la <= 3 ? 0 : la <= 5 ? 1 : 2;
+    if (m) {
+      var d = dl(a, b, m); if (d <= m) return 1 + 0.5 * d;
+      if (q.last && la >= 4 && lb > la && dl(a, b.slice(0, la), 1) <= 1) return 1.4;
+    }
+    if (q.sc === 'L' && w.sc === 'L' && la >= 4 && q.sk.length >= 3 && q.sk === w.sk) return 1.8;
+    if (q.sk && w.sk && q.sc !== 'B' && (q.sc !== 'L' || w.sc !== 'L')) {
+      var x = q.sk, y = w.sk;
+      if (x.length >= 2) { if (x === y) return 1.6; if (q.last && x.length >= 3 && y.lastIndexOf(x, 0) === 0) return 1.9; if (x.length >= 5 && dl(x, y, 1) <= 1) return 2.2; }
+    }
+    return -1;
+  }
+  function cost(q, o) { var c = q.cm[o.n]; if (c === undefined) c = q.cm[o.n] = tokCost(q, o); return c; }
+  function matchText(text, qs) {
+    var ws = String(text).match(WORD) || [], best = qs.map(function () { return 99; }), i, j;
+    for (i = 0; i < ws.length; i++) { var n = norm(ws[i]); if (!n) continue; var o = mk(n); for (j = 0; j < qs.length; j++) { var c = cost(qs[j], o); if (c >= 0 && c < best[j]) best[j] = c; } }
+    var sum = 0; for (j = 0; j < best.length; j++) { if (best[j] === 99) return -1; sum += best[j]; } return sum;
+  }
+  function snip(text, qs, max) {
+    var re = new RegExp(WORD.source, 'gu'), m, ws = [];
+    while ((m = re.exec(text))) { var n = norm(m[0]), hit = false; if (n) { var o = mk(n); for (var j = 0; j < qs.length; j++) if (cost(qs[j], o) >= 0) { hit = true; break; } } ws.push([m.index, m.index + m[0].length, hit]); }
+    var fi = -1; for (var k = 0; k < ws.length; k++) if (ws[k][2]) { fi = k; break; }
+    var s = 0, e = text.length;
+    if (text.length > max && ws.length) { s = ws[Math.max(0, (fi < 0 ? 0 : fi) - 4)][0]; e = Math.min(text.length, s + max); for (var q = 0; q < ws.length; q++) if (ws[q][0] < e && ws[q][1] > e) { e = ws[q][1]; break; } }
+    var out = s > 0 ? '…' : '', pos = s;
+    ws.forEach(function (w) { if (w[0] < s || w[0] >= e) return; out += esc(text.slice(pos, w[0])); var seg = text.slice(w[0], w[1]); out += w[2] ? '<mark>' + esc(seg) + '</mark>' : esc(seg); pos = w[1]; });
+    return out + esc(text.slice(pos, e)) + (e < text.length ? '…' : '');
+  }
+  /* ----- the global index: every verse and story paragraph, built once in memory ----- */
+  var ent = [], vlist = [], state = 0, waiting = null;
+  function addEntry(e) {
+    var id = ent.length; ent.push(e); var seen = {};
+    (e.t.match(WORD) || []).forEach(function (w) { var n = norm(w); if (!n || seen[n]) return; seen[n] = 1; var o = mk(n); if (!o.ids.length) vlist.push(o); o.ids.push(id); });
+  }
+  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+  function build() {
+    if (state === 2) return Promise.resolve();
+    if (waiting) return waiting;
+    state = 1;
+    waiting = (async function () {
+      var chs = await Data.allChapters();
+      chs.forEach(function (c) { c.v.forEach(function (v) {
+        var t = v[1].filter(function (l) { return !/उवाच\s*$/.test(l); }).join(' ').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '').replace(/\s+/g, ' ').trim();
+        if (t) addEntry({ c: 'gita', pg: c.n, no: v[0], t: t, label: 'Bhagavad Gita · ' + c.n + '.' + v[0] });
+      }); });
+      await tick();
+      var lib = window.LIBRARY.slice();
+      for (var i = 0; i < lib.length; i += 6) {
+        var part = lib.slice(i, i + 6), bodies = await Promise.all(part.map(function (b) { return Data.story(b.id).catch(function () { return null; }); }));
+        part.forEach(function (b, k) { var body = bodies[k]; if (!body) return; body.pg.forEach(function (pg, pi) { pg.forEach(function (p) { addEntry({ c: b.cat || 'story', id: b.id, pg: pi + 1, t: p, label: b.title + ' · page ' + (pi + 1) }); }); }); });
+        await tick();
+      }
+      state = 2;
+    })().catch(function (e) { state = 0; waiting = null; throw e; });
+    return waiting;
+  }
+  function titles() {
+    var out = [];
+    out.push({ c: 'gita', kind: 'title', spec: 'gita:0', title: 'भगवद् गीता', lang: 'hi', sub: 'Bhagavad Gita · 18 chapters', t: 'भगवद् गीता bhagavad gita geeta' });
+    window.GITA_INDEX.forEach(function (c) { out.push({ c: 'gita', kind: 'title', spec: 'gita:' + c.n, title: 'अध्याय ' + c.n + ' · ' + c.name, lang: 'hi', sub: 'Bhagavad Gita · ' + c.en + ' · ' + c.count + ' verses', t: c.name + ' ' + (c.en || '') + ' ' + (c.tr || '') + ' अध्याय chapter ' + c.n }); });
+    window.LIBRARY.forEach(function (b) { out.push({ c: b.cat || 'story', kind: 'title', spec: 'book:' + b.id, title: b.title, lang: b.lang, sub: (b.cat === 'spiritual' ? 'Spiritual' : 'Story') + ' · ' + (LNAME[b.lang] || b.lang), t: b.title + ' ' + (b.sub || '') }); });
+    PDFS.forEach(function (m) { out.push({ c: 'pdf', kind: 'title', spec: 'pdf:' + m.key, title: m.title || m.name, lang: devRatio(m.title || '') > 0.3 ? 'hi' : 'en', sub: 'Personal collection', t: (m.title || '') + ' ' + (m.name || '') }); });
+    return out;
+  }
+  function find(raw, scope, limit) {
+    var qs = parse(raw), res = { qs: qs, ref: null, titles: [], hits: [], more: false };
+    if (!qs.length) return res;
+    var ok = function (e) { return scope === 'all' || e.c === scope; };
+    var mr = String(raw).match(/^\s*(?:gita|geeta|गीता)?\s*(\d{1,2})\s*[.:,\-\s]\s*(\d{1,3})\s*$/i);
+    if (mr) for (var z = 0; z < ent.length; z++) { var e0 = ent[z]; if (e0.c === 'gita' && e0.pg === +mr[1] && String(e0.no).split('-')[0] === String(+mr[2])) { res.ref = e0; break; } }
+    qs.forEach(function (q) { q.cm = {}; });
+    titles().forEach(function (t) { if (!ok(t)) return; var c = matchText(t.t, qs); if (c >= 0) { t.score = c; res.titles.push(t); } });
+    res.titles.sort(function (a, b) { return a.score - b.score; }); res.titles = res.titles.slice(0, 6);
+    if (state !== 2) return res;
+    var maps = qs.map(function (q) { var mp = new Map(); for (var i = 0; i < vlist.length; i++) { var o = vlist[i], c = cost(q, o); if (c < 0) continue; for (var k = 0; k < o.ids.length; k++) { var id = o.ids[k], p = mp.get(id); if (p === undefined || c < p) mp.set(id, c); } } return mp; });
+    var need = qs.length >= 3 ? qs.length - 1 : qs.length, cand = new Map();
+    maps.forEach(function (mp) { mp.forEach(function (c, id) { var x = cand.get(id); if (!x) cand.set(id, x = { n: 0, s: 0 }); x.n++; x.s += c; }); });
+    var list = [];
+    cand.forEach(function (x, id) { if (x.n < need || !ok(ent[id])) return; list.push([id, x.s + (qs.length - x.n) * 3]); });
+    list.sort(function (a, b) { return a[1] - b[1]; }); list = list.slice(0, 160);
+    var phrase = qs.length > 1 ? qs.map(function (q) { return q.n; }).join(' ') : null;
+    if (phrase) list.forEach(function (x) { var toks = (ent[x[0]].t.match(WORD) || []).map(norm).join(' '); if (toks.indexOf(phrase) >= 0) x[1] -= 1.5; });
+    list.sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
+    res.more = list.length > limit; res.hits = list.slice(0, limit).map(function (x) { return ent[x[0]]; });
+    return res;
+  }
+  return { parse: parse, matchText: matchText, snip: snip, build: build, find: find, ready: function () { return state === 2; } };
+})();
+function langOfText(t) { return /[ऀ-ॿ]/.test(t) ? 'hi' : /[ঀ-৿]/.test(t) ? 'bn' : 'en'; }
+
+/* ---------- search inside the open book ---------- */
 var srchTok = 0;
-function normQ(t) { return String(t).toLowerCase(); }
-function snippet(t, q) {
-  var lt = normQ(t), k = lt.indexOf(q); if (k < 0) return esc(t.slice(0, 120));
-  var a = Math.max(0, k - 40), b = Math.min(t.length, k + q.length + 70);
-  return (a ? '…' : '') + esc(t.slice(a, k)) + '<mark>' + esc(t.slice(k, k + q.length)) + '</mark>' + esc(t.slice(k + q.length, b)) + (b < t.length ? '…' : '');
-}
 function buildSearch() {
   var what = DOC ? DOC.title : 'nothing open';
-  el.panelBody.innerHTML = '<div class="group"><div class="srch"><input type="search" id="srchQ" placeholder="Search in ' + esc(what) + '" aria-label="Search" autocomplete="off" lang="hi"><button type="button" class="btn primary" id="srchGo">Search</button></div><div id="srchOut" aria-live="polite"></div></div>';
+  el.panelBody.innerHTML = '<div class="group"><div class="srch"><input type="search" id="srchQ" placeholder="Search in ' + esc(what) + '" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" lang="hi"><button type="button" class="btn primary" id="srchGo">Search</button></div><div class="doc-meta">Spelling does not have to be exact. Roman letters work for Hindi words too.</div><div id="srchOut" aria-live="polite"></div></div>';
   var run = function () { doSearch($('#srchQ').value); };
   $('#srchGo').onclick = run; $('#srchQ').onkeydown = function (e) { if (e.key === 'Enter') run(); };
   if (!DOC) $('#srchOut').innerHTML = '<div class="doc-meta">Open a book, the Gita or a PDF first.</div>';
   setTimeout(function () { var q = $('#srchQ'); if (q && !narrow.matches) q.focus(); }, 60);
 }
 async function doSearch(raw) {
-  var q = normQ(raw).trim(), out = $('#srchOut'); if (!DOC || q.length < 2) { out.innerHTML = '<div class="doc-meta">Type at least two letters.</div>'; return; }
-  var tok = ++srchTok, hits = [], MAX = 60;
-  function add(p, t) { hits.push([p, t]); }
+  var qs = SE.parse(raw), out = $('#srchOut');
+  if (!DOC || !qs.length || qs.map(function (q) { return q.n; }).join('').length < 2) { out.innerHTML = '<div class="doc-meta">Type at least two letters.</div>'; return; }
+  var tok = ++srchTok, hits = [], MAX = 60, seq = 0;
+  function add(p, t) { var c = SE.matchText(t, qs); if (c >= 0) hits.push([p, t, c, seq++]); }
+  function ordered() { return hits.slice().sort(function (a, b) { return Math.floor(a[2]) - Math.floor(b[2]) || a[3] - b[3]; }).slice(0, MAX); }
+  var shown = [];
   function paint(note) {
-    out.innerHTML = (note ? '<div class="doc-meta" style="margin-bottom:8px">' + note + '</div>' : '') + hits.map(function (x, n) { return '<button type="button" class="item" data-hit="' + n + '"><span class="tx"><b>' + snippet(x[1], q) + '</b><small>' + (DOC.kind === 'gita' ? 'Chapter ' : 'Page ') + x[0] + '</small></span></button>'; }).join('');
+    shown = ordered();
+    out.innerHTML = (note ? '<div class="doc-meta" style="margin-bottom:8px">' + note + '</div>' : '') + shown.map(function (x, n) { return '<button type="button" class="item" data-hit="' + n + '"><span class="tx"><b lang="' + langOfText(x[1]) + '">' + SE.snip(x[1], qs, 150) + '</b><small>' + (DOC.kind === 'gita' ? 'Chapter ' : 'Page ') + x[0] + '</small></span></button>'; }).join('');
   }
   if (DOC.kind === 'gita') {
     var chs; try { chs = await Data.allChapters(); } catch (e) { paint('Could not load the verses. Check your connection and try again.'); return; }
-    chs.forEach(function (c) { c.v.forEach(function (v) { if (hits.length >= MAX) return; var t = v[1].join(' ').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '').replace(/\s+/g, ' ').trim(); if (normQ(t).indexOf(q) >= 0) add(c.n, t); }); });
+    chs.forEach(function (c) { c.v.forEach(function (v) { var t = v[1].join(' ').replace(/।।\s*\d+\.\d+(?:-\d+\.\d+)?\s*।।/g, '').replace(/\s+/g, ' ').trim(); add(c.n, t); }); });
   } else if (DOC.kind === 'book') {
-    DOC.book.pg.forEach(function (pg, i) { pg.forEach(function (p) { if (hits.length < MAX && normQ(p).indexOf(q) >= 0) add(i + 1, p); }); });
+    DOC.book.pg.forEach(function (pg, i) { pg.forEach(function (p) { add(i + 1, p); }); });
   } else if (DOC.kind === 'text') {
-    spans.forEach(function (sp) { if (hits.length < MAX && normQ(sp.textContent).indexOf(q) >= 0) add(1, sp.textContent); });
+    spans.forEach(function (sp) { add(1, sp.textContent); });
   } else {
     var n = DOC.pages, doc = DOC;
     for (var pg = 1; pg <= n && hits.length < MAX; pg++) {
       if (tok !== srchTok || doc !== DOC) return;
-      if (pg % 5 === 1) { out.firstChild && 0; paint('Searching… page ' + pg + ' of ' + n + ' · <button type="button" class="btn" id="srchStop">Stop</button>'); var sb = $('#srchStop'); if (sb) sb.onclick = function () { srchTok++; paint('Stopped.'); }; await new Promise(function (r) { setTimeout(r, 0); }); }
-      try { var m = await getModel(pg); m.units.forEach(function (u) { if (hits.length < MAX && normQ(u.text).indexOf(q) >= 0) add(pg, u.text); }); } catch (e) {}
+      if (pg % 5 === 1) { paint('Searching… page ' + pg + ' of ' + n + ' · <button type="button" class="btn" id="srchStop">Stop</button>'); var sb = $('#srchStop'); if (sb) sb.onclick = function () { srchTok++; paint('Stopped.'); }; await new Promise(function (r) { setTimeout(r, 0); }); }
+      try { var m = await getModel(pg); m.units.forEach(function (u) { add(pg, u.text); }); } catch (e) {}
     }
     if (tok !== srchTok) return;
   }
-  paint(hits.length ? (hits.length >= MAX ? 'Showing the first ' + MAX + ' matches.' : hits.length + ' match' + (hits.length === 1 ? '' : 'es') + '.') : 'No matches.');
+  paint(hits.length ? (hits.length > MAX ? 'Showing the best ' + MAX + ' matches.' : hits.length + ' match' + (hits.length === 1 ? '' : 'es') + '.') : 'No matches. Try fewer words; spelling does not have to be exact.');
   out.onclick = async function (e) {
-    var b = e.target.closest('[data-hit]'); if (!b) return; var h = hits[+b.dataset.hit]; closePanel();
-    await showPage(h[0], 0); var m = P.model, idx = 0;
-    for (var i = 0; i < m.units.length; i++) if (normQ(m.units[i].text).indexOf(q) >= 0) { idx = i; break; }
-    P.idx = idx; markCurrent(); savePos();
+    var b = e.target.closest('[data-hit]'); if (!b) return; var h = shown[+b.dataset.hit]; closePanel();
+    await showPage(h[0], 0); await jumpToMatch(qs);
   };
 }
+async function jumpToMatch(qs) {
+  var m = P.model; if (!m) return; var idx = 0, bc = 99;
+  for (var i = 0; i < m.units.length; i++) { var c = SE.matchText(m.units[i].text, qs); if (c >= 0 && c < bc) { bc = c; idx = i; } }
+  P.idx = idx; markCurrent(); savePos();
+}
+
+/* ---------- search from Home: Gita, stories, spiritual and your PDFs, with suggestions as you type ---------- */
+var GS = { scope: 'all', q: '', n: 0, items: [], act: -1, lim: 24, timer: 0 };
+var GS_SCOPES = [['all', 'All'], ['gita', 'Gita'], ['story', 'Stories'], ['spiritual', 'Spiritual'], ['pdf', 'My PDFs']];
+function gsOpen(scope) {
+  GS.scope = scope || 'all'; GS.lim = 24; var g = $('#gs'); g.hidden = false; g.scrollTop = 0;
+  var q = $('#gsQ'); q.value = ''; GS.q = ''; gsChips(); gsRun();
+  setTimeout(function () { q.focus(); }, 50);
+  SE.build().then(function () { if (!g.hidden) gsRun(); }).catch(function () { if (!g.hidden) $('#gsOut').innerHTML = '<div class="h-empty"><b>Search is not ready</b><span>The text could not be loaded. Check your connection and try again.</span></div>'; });
+}
+function gsClose() { $('#gs').hidden = true; $('#gsQ').blur(); }
+function gsChips() {
+  $('#gsChips').innerHTML = GS_SCOPES.map(function (s) { return '<button type="button" class="h-chip' + (GS.scope === s[0] ? ' on' : '') + '" data-gscope="' + s[0] + '">' + s[1] + '</button>'; }).join('');
+}
+function gsRecent() { var r = store.get('recent', []); return Array.isArray(r) ? r : []; }
+function gsRemember(q) { q = String(q).trim(); if (q.length < 2) return; var r = gsRecent().filter(function (x) { return x !== q; }); r.unshift(q); store.set('recent', r.slice(0, 6)); }
+function gsRun() {
+  var out = $('#gsOut'), q = $('#gsQ').value; GS.q = q; GS.items = []; GS.act = -1;
+  if (!q.trim()) {
+    var rc = gsRecent();
+    out.innerHTML = (rc.length ? '<p class="gs-h">Recent</p><div class="h-quick">' + rc.map(function (x) { return '<button type="button" class="h-chip" data-gsq="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="h-empty"><b>Search everything, offline</b><span>Try <i>krishna</i>, <i>कर्म योग</i> or a verse number like <i>2.47</i>. Typos are fine, and Roman letters work for Hindi words.' + (SE.ready() ? '' : ' Getting the text ready…') + '</span></div>';
+    return;
+  }
+  var r = SE.find(q, GS.scope, GS.lim), h = '', n = 0;
+  function row(it, html, sub, lang) { GS.items.push(it); return '<button type="button" class="gs-row" role="option" id="gsr' + n + '" data-gi="' + (n++) + '"><b lang="' + lang + '">' + html + '</b><small>' + esc(sub) + '</small></button>'; }
+  if (r.ref) h += '<p class="gs-h">Go to</p>' + row(r.ref, 'Gita ' + r.ref.pg + '.' + r.ref.no, 'Jump straight to this verse', 'en');
+  if (r.titles.length) h += '<p class="gs-h">Books and chapters</p>' + r.titles.map(function (t) { return row(t, SE.snip(t.title, r.qs, 90), t.sub, t.lang); }).join('');
+  if (r.hits.length) h += '<p class="gs-h">In the text</p>' + r.hits.map(function (e) { return row(e, SE.snip(e.t, r.qs, 150), e.label, langOfText(e.t)); }).join('') + (r.more ? '<button type="button" class="h-btn link" data-gsmore="1">Show more</button>' : '');
+  if (!n) h = SE.ready() ? '<div class="h-empty"><b>No matches</b><span>Try fewer or simpler words. Spelling does not have to be exact' + (GS.scope !== 'all' ? ', or choose All above' : '') + '.</span></div>' : '<div class="h-empty"><b>Getting the text ready…</b><span>This takes a moment the first time.</span></div>';
+  out.innerHTML = h; GS.n = n;
+  if (n) gsAct(0, true);
+}
+function gsAct(i, quiet) {
+  var rows = $('#gsOut').querySelectorAll('.gs-row'); if (!rows.length) return;
+  GS.act = (i + rows.length) % rows.length;
+  Array.prototype.forEach.call(rows, function (r, k) { r.classList.toggle('on', k === GS.act); });
+  $('#gsQ').setAttribute('aria-activedescendant', 'gsr' + GS.act);
+  if (!quiet) rows[GS.act].scrollIntoView({ block: 'nearest' });
+}
+async function gsGo(it) {
+  gsRemember(GS.q); var qs = SE.parse(GS.q); gsClose();
+  if (it.kind === 'title') {
+    var sp = it.spec, i = sp.indexOf(':'), k = sp.slice(0, i), id = sp.slice(i + 1);
+    if (k === 'gita') await openGita(+id || undefined, 0); else if (k === 'book') await openBook(id); else await openStored(id);
+  } else if (it.c === 'gita') {
+    await openGita(it.pg, 0); var m = P.model;
+    if (m) for (var u = 0; u < m.units.length; u++) if (m.units[u].no === it.no) { P.idx = u; markCurrent(); savePos(); break; }
+  } else {
+    await openBook(it.id, it.pg); await jumpToMatch(qs);
+  }
+  if (DOC) homeHide();
+}
+(function () {
+  var q = $('#gsQ');
+  q.addEventListener('input', function () { clearTimeout(GS.timer); GS.lim = 24; GS.timer = setTimeout(gsRun, 70); });
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); gsAct(GS.act + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); gsAct(GS.act - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(GS.timer); if (GS.q !== q.value) gsRun(); if (GS.items[GS.act]) gsGo(GS.items[GS.act]); }
+    else if (e.key === 'Escape') { e.preventDefault(); gsClose(); }
+  });
+  $('#gs').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-gi],[data-gscope],[data-gsq],[data-gsmore],[data-gs]'); if (!t) return;
+    if (t.dataset.gi) gsGo(GS.items[+t.dataset.gi]);
+    else if (t.dataset.gscope) { GS.scope = t.dataset.gscope; GS.lim = 24; gsChips(); gsRun(); q.focus(); }
+    else if (t.dataset.gsq) { q.value = t.dataset.gsq; gsRun(); q.focus(); }
+    else if (t.dataset.gsmore) { GS.lim += 30; gsRun(); }
+    else if (t.dataset.gs === 'close') gsClose();
+  });
+})();
+(window.requestIdleCallback || function (f) { setTimeout(f, 2500); })(function () { SE.build().catch(function () {}); }, { timeout: 6000 });
 
 /* ---------- sloka of the day ---------- */
 async function slokaOfDay() {
