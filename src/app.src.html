@@ -368,6 +368,7 @@ body.dragging .sheet { outline: 2px dashed var(--accent); outline-offset: -8px; 
   :root[data-player="full"] .vbadge { flex: 1 1 auto; min-width: 0; }
 }
 @supports (height: 100dvh) { html, body { height: 100dvh; } }
+@media (max-width: 860px) { html, body { height: auto; } body { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; } }
 /* ---- platform flavours: the same app, shaped like the system it runs on ---- */
 :root { --r-ctl: 10px; --r-card: 12px; --r-sheet: 16px; }
 :root[data-platform="ios"] { --f-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif; --r-ctl: 12px; --r-card: 14px; --r-sheet: 16px; }
@@ -1058,6 +1059,7 @@ window.addEventListener('resize', fitAllMq);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAllMq);
 function setStatus(m) { statusMsg = m || ''; if (el.nowSub) updateNow(); }
 function updateNow() {
+  liveHome();
   var m = P.model, n = DOC ? DOC.pages : 1;
   updateBm(); noteLast();
   var unitLabel = DOC && DOC.kind === 'gita' ? 'Chapter' : 'Page';
@@ -1122,7 +1124,7 @@ async function jump(n, idx, forcePlay) {
 function savePos() { if (DOC && DOC.key && DOC.kind !== 'text' && !DOC.removed) store.set('pos.' + DOC.key, { p: P.page, i: P.idx }); }
 
 function setPlayUI() {
-  renderBadge();
+  renderBadge(); liveHome(true);
   el.playIcon.innerHTML = '<use href="#' + (P.playing ? 'i-pause' : 'i-play') + '"/>';
   el.playBtn.setAttribute('aria-label', P.playing ? 'Pause' : 'Play'); el.playBtn.setAttribute('aria-pressed', P.playing ? 'true' : 'false');
   if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = P.playing ? 'playing' : 'paused'; } catch (e) {} }
@@ -1932,20 +1934,41 @@ function libOf(cat) { return window.LIBRARY.filter(function (b) { return (b.cat 
 function doneCount(list) { return list.filter(function (b) { return (PROG['book:' + b.id] || {}).done; }).length; }
 function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 1.05e7 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function contInfo() {
+  if (DOC && DOC.kind !== 'text' && !DOC.removed) {
+    var g0 = DOC.kind === 'gita' ? window.GITA_INDEX[P.page - 1] : null;
+    return { live: true, playing: !!P.playing, kind: DOC.kind, title: DOC.kind === 'gita' ? 'Bhagavad Gita' : DOC.title, lang: DOC.kind === 'book' && DOC.book ? DOC.book.lang : (devRatio(DOC.title || '') > 0.3 ? 'hi' : 'en'), f: docFrac(), can: true,
+      sub: DOC.kind === 'gita' ? 'Chapter ' + P.page + (g0 ? ' · ' + g0.name : '') : 'Page ' + P.page + ' of ' + DOC.pages };
+  }
   var l = store.get('last', null); if (!l || !l.title) return null;
   var key = l.key, f = PROG[key] ? (PROG[key].done ? 1 : +PROG[key].f || 0) : (l.kind === 'gita' ? (GCUM[Math.max(0, (+l.p || 1) - 1)] || 0) / GTOT : Math.max(0, ((+l.p || 1) - 1) / Math.max(1, +l.n || 1)));
   var can = l.kind === 'gita' || l.kind === 'book' || (l.kind === 'pdf' && pdfIdx(l.key) >= 0);
   var gi = l.kind === 'gita' ? window.GITA_INDEX[(+l.p || 1) - 1] : null;
-  return { l: l, f: f, can: can, sub: l.kind === 'gita' ? 'Chapter ' + (+l.p || 1) + (gi ? ' · ' + gi.name : '') : 'Page ' + (+l.p || 1) + ' of ' + (+l.n || 0) };
+  var lang = l.kind === 'book' ? ((window.LIBRARY.filter(function (x) { return x.id === l.id; })[0] || {}).lang || 'hi') : (devRatio(l.title || '') > 0.3 ? 'hi' : 'en');
+  return { live: false, playing: false, kind: l.kind, title: l.title, lang: lang, f: f, can: can, sub: l.kind === 'gita' ? 'Chapter ' + (+l.p || 1) + (gi ? ' · ' + gi.name : '') : 'Page ' + (+l.p || 1) + ' of ' + (+l.n || 0) };
+}
+function contHTML(c, act) {
+  var pc = Math.round(Math.min(1, c.f) * 100);
+  return '<div class="h-cont"><div class="tx"' + (c.can ? ' data-act="reader" role="button" tabindex="0"' : '') + '><span class="k">' + (c.playing ? 'Now playing' : c.live ? 'Paused' : 'Continue reading') + '</span><b lang="' + esc(c.lang) + '">' + esc(c.title) + '</b>' +
+    (c.can ? '<div class="pb"><i><u style="width:' + pc + '%"></u></i><span>' + pc + '%</span></div><span class="hint">' + esc(c.sub) + '</span>' : '<span class="hint">' + esc(c.sub) + ' · add this PDF again to continue</span>') + '</div>' +
+    (c.can ? '<button type="button" data-act="' + (act || 'continue') + '" aria-label="' + (c.playing ? 'Pause' : c.live ? 'Resume' : 'Continue reading') + '">' + icon(c.playing ? 'i-pause' : 'i-play') + '</button>' : '') + '</div>';
+}
+function gitaStrip() {
+  var c = contInfo(), g = PROG.gita, p = store.get('pos.gita', null);
+  if (c && c.live && c.kind === 'gita') return contHTML(c, 'gcont');
+  if (g && p) { var gi = window.GITA_INDEX[(+p.p || 1) - 1]; return contHTML({ live: false, playing: false, kind: 'gita', title: 'Bhagavad Gita', lang: 'en', f: progPct('gita') / 100, can: true, sub: 'Chapter ' + (+p.p || 1) + (gi ? ' · ' + gi.name : '') }, 'gcont'); }
+  return '';
+}
+var liveT = 0;
+function liveHome(force) {
+  if (el.home.hidden || !DOC) return;
+  var n = Date.now(); if (!force && n - liveT < 700) return; liveT = n;
+  var c = el.homeView.querySelector('.h-cont'); if (!c) return;
+  var h = H.view === 'home' ? (contInfo() ? contHTML(contInfo()) : '') : H.view === 'gita' ? gitaStrip() : ''; if (!h) return;
+  var t = document.createElement('div'); t.innerHTML = h; c.replaceWith(t.firstChild);
 }
 function viewHome() {
   var h = '<div class="h-wrap">' + hHead({ brand: true }), c = contInfo();
-  if (c) {
-    var pc = Math.round(c.f * 100);
-    h += '<div class="h-cont"><div class="tx"><span class="k">Continue reading</span><b' + (c.l.kind === 'book' ? ' lang="' + esc((window.LIBRARY.filter(function (x) { return x.id === c.l.id; })[0] || {}).lang || 'hi') + '"' : '') + '>' + esc(c.l.title) + '</b>' +
-      (c.can ? '<div class="pb"><i><u style="width:' + pc + '%"></u></i><span>' + pc + '%</span></div><span class="hint">' + esc(c.sub) + '</span>' : '<span class="hint">' + esc(c.sub) + ' · add this PDF again to continue</span>') + '</div>' +
-      (c.can ? '<button type="button" data-act="continue" aria-label="Continue reading">' + icon('i-play') + '</button>' : '') + '</div>';
-  }
+  if (c) h += contHTML(c);
   var st = libOf('story'), sp = libOf('spiritual'), gp = progPct('gita');
   var boxes = [
     ['gita', 'गीता', 'Bhagavad Gita', '18 chapters · ' + (gp ? gp + '% heard' : '701 verses'), gp],
@@ -1958,14 +1981,11 @@ function viewHome() {
       (b[4] > 0 ? '<span class="pbar" aria-hidden="true"><i style="width:' + Math.round(b[4]) + '%"></i></span>' : '') + '</span></button>';
   }).join('') + '</div>';
   h += '<div class="h-quick"><button type="button" class="h-chip" data-act="saved">Bookmarks and highlights</button><button type="button" class="h-chip" data-act="paste">Paste text</button>' + (DOC ? '<button type="button" class="h-chip" data-act="searchbook">Search this book</button>' : '') + '</div></div>';
-  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build __BUILD__</p></div>';
+  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build __BUILD__ · screen ' + innerWidth + '×' + innerHeight + '</p></div>';
 }
 function viewGita() {
   var h = '<div class="h-wrap">' + hHead({ back: true, title: 'भगवद् गीता', lang: 'hi', sub: '18 chapters · 701 verses' }), g = PROG.gita, p = store.get('pos.gita', null);
-  if (g && p) {
-    var gi = window.GITA_INDEX[(+p.p || 1) - 1], pc = progPct('gita');
-    h += '<div class="h-cont"><div class="tx"><span class="k">Continue</span><b>Chapter ' + (+p.p || 1) + (gi ? ' · ' + esc(gi.name) : '') + '</b><div class="pb"><i><u style="width:' + pc + '%"></u></i><span>' + pc + '%</span></div></div><button type="button" data-act="gcont" aria-label="Continue the Gita">' + icon('i-play') + '</button></div>';
-  }
+  h += gitaStrip();
   h += '<div class="h-grid">' + window.GITA_INDEX.map(function (c) {
     var o = PROG['gita:' + c.n], pct = !o ? 0 : o.done ? 100 : Math.round((+o.f || 0) * 100);
     return tile({ open: 'gita:' + c.n, cover: coverStyle('gita' + c.n), big: c.n, title: c.name, pct: pct, lab: o && o.done ? 'Finished' : pct > 0 ? 'Verse ' + Math.max(1, Math.round(o.f * c.count)) + ' of ' + c.count : c.count + ' verses' });
@@ -2056,9 +2076,10 @@ el.homeView.addEventListener('click', function (e) {
   else if (a === 'paste') openPanel('paste');
   else if (a === 'searchbook') openPanel('search');
   else if (a === 'add') el.fileInput.click();
-  else if (a === 'gcont') openGita().then(play);
+  else if (a === 'gcont') { if (DOC && DOC.kind === 'gita') { P.playing ? pause() : play(); liveHome(true); } else openGita().then(play); }
   else if (a === 'continue') {
-    var l = store.get('last', null); if (!l) return;
+    var l = store.get('last', null), cc = contInfo(); if (cc && cc.live) { P.playing ? pause() : play(); liveHome(true); return; }
+    if (!l) return;
     if (DOC && DOC.key === l.key) { homeHide(); play(); }
     else if (l.kind === 'gita') openGita().then(play);
     else if (l.kind === 'book') openBook(l.id).then(play);
