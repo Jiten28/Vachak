@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-PnqJzRKVwCqepkimQD37lS2kOesr5VvqIRXMwiBeYAQ='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-tLZzDJnbKr8Sc1vPk7GvKOUe+nC56WTaTrQ6zWQxBDc='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vachak Reader</title>
@@ -2088,7 +2088,7 @@ function viewHome() {
       (b[4] > 0 ? '<span class="pbar" aria-hidden="true"><i style="width:' + Math.round(b[4]) + '%"></i></span>' : '') + '</span></button>';
   }).join('') + '</div>';
   h += '<div class="h-quick"><button type="button" class="h-chip" data-act="saved">Bookmarks and highlights</button><button type="button" class="h-chip" data-act="paste">Paste text</button>' + (DOC ? '<button type="button" class="h-chip" data-act="searchbook">Search this book</button>' : '') + '</div></div>';
-  return h;
+  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build 872d8dc</p></div>';
 }
 function viewGita() {
   var h = '<div class="h-wrap">' + hHead({ back: true, title: 'भगवद् गीता', lang: 'hi', sub: '18 chapters · 701 verses' }), g = PROG.gita, p = store.get('pos.gita', null);
