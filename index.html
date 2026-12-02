@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-n6VOIYOWv2ye8APFQsrqlNNewJB64ELDKHR7ym8awlg='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZP6xc3GXpm2M+f5PkEEAv6ST1J66cnIsNtpGCh2M3CM=' 'sha256-sgjVgYxt3aT8n5krqAnjY6CWTZga11jhb+KqZZq8EmI=' 'sha256-9w5fzIUuIyzu59YFI8+LpyKIUCpJGxKC5nJrpLyAzHY=' 'sha256-pv09QxXLe4Tjh+g/fZAHSJ532N/GOM8Uu4SeHY/IaDc=' 'sha256-cKUvSQvwPfoHajIkwENQovAj4ykFSZq5aneT7QnoCcY='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vachak Reader</title>
@@ -2169,7 +2169,7 @@ function viewHome() {
       (b[4] > 0 ? '<span class="pbar" aria-hidden="true"><i style="width:' + Math.round(b[4]) + '%"></i></span>' : '') + '</span></button>';
   }).join('') + '</div>';
   h += '<div class="h-quick"><button type="button" class="h-chip" data-act="saved">Bookmarks and highlights</button><button type="button" class="h-chip" data-act="paste">Paste text</button>' + (DOC ? '<button type="button" class="h-chip" data-act="searchbook">Search this book</button>' : '') + '</div></div>';
-  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build 63acf45 · screen ' + innerWidth + '×' + innerHeight + '</p></div>';
+  return h.slice(0, -6) + '<p class="h-foot" style="text-align:center">Build 38ec696 · screen ' + innerWidth + '×' + innerHeight + '</p></div>';
 }
 function viewGita() {
   var h = '<div class="h-wrap">' + hHead({ back: true, title: 'भगवद् गीता', lang: 'hi', sub: '18 chapters · 701 verses' }), g = PROG.gita, p = store.get('pos.gita', null);
@@ -2403,7 +2403,7 @@ async function buildPop() {
   h += '<div class="grp"><p class="grp-t">Voice</p><div role="radiogroup" aria-label="Voice">' + rows + '</div></div>' + packRows;
   h += '<div class="grp"><p class="grp-t">Speed</p>' + seg('segRate', [[0.7, '0.7×'], [0.8, '0.8×'], [0.9, '0.9×'], [1, '1×'], [1.1, '1.1×'], [1.25, '1.25×'], [1.5, '1.5×']], closestRate(S.rate)) + '</div>';
   h += '<div class="grp"><p class="grp-t">Sleep timer · ' + esc(sleepLabel()) + '</p>' + seg('segSleep', [['0', 'Off'], ['15', '15 min'], ['30', '30 min'], ['45', '45 min'], ['60', '1 hour'], ['page', 'End of page']], SL.end ? 'x' : SL.page ? 'page' : '0') + '</div>';
-  h += '<div class="grp"><p class="grp-t">Learn by repeating</p>' + seg('segRep', [['1', 'Off'], ['2', '×2'], ['3', '×3'], ['5', '×5'], ['loop', 'Loop']], S.rep) + '<label class="toggle" style="margin-top:8px"><input type="checkbox" id="popEcho"' + (S.echo ? ' checked' : '') + '>Leave a pause for me to say it</label><span class="hint" style="color:var(--ink-2);font-size:.8rem">Each line is read again, or paused for as long as it took to read, so you can repeat it aloud.</span></div>';
+  h += '<div class="grp"><p class="grp-t">Learn by repeating</p>' + seg('segRep', [['1', 'Off'], ['2', '×2'], ['3', '×3'], ['5', '×5'], ['loop', 'Loop']], S.rep) + '<label class="toggle" style="margin-top:8px;display:flex"><input type="checkbox" id="popEcho"' + (S.echo ? ' checked' : '') + '>Leave a pause for me to say it</label><span class="hint" style="display:block;margin-top:6px;color:var(--ink-2);font-size:.8rem;line-height:1.4">Each line is read again, or paused for as long as it took to read, so you can repeat it aloud.</span></div>';
   h += '<div class="grp"><label class="toggle"><input type="checkbox" id="popAuto"' + (S.auto ? ' checked' : '') + '>Continue to the next page automatically</label></div>';
   h += '<div class="foot"><button type="button" class="btn" id="popTest">Play a sample</button><button type="button" class="btn quiet" id="popMore">Manage voices in Settings</button></div>';
   el.popBody.innerHTML = h;
@@ -2813,6 +2813,29 @@ async function gsGo(it) {
 
 /* ---------- share a verse as a picture ---------- */
 var SH = { style: 'parchment', text: '', ref: '', sub: '', name: 'vachak-verse' };
+var EMB = {
+  wheel: function (c) { c.beginPath(); c.arc(0, 0, 42, 0, 7); c.moveTo(30, 0); c.arc(0, 0, 30, 0, 7); c.moveTo(10, 0); c.arc(0, 0, 10, 0, 7); for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; c.moveTo(Math.cos(a) * 10, Math.sin(a) * 10); c.lineTo(Math.cos(a) * 30, Math.sin(a) * 30); } c.stroke(); },
+  diya: function (c) { c.beginPath(); c.moveTo(-40, 6); c.lineTo(40, 6); c.moveTo(-34, 6); c.quadraticCurveTo(0, 56, 34, 6); c.moveTo(-6, 40); c.lineTo(6, 40); c.stroke(); c.beginPath(); c.moveTo(0, -44); c.bezierCurveTo(16, -24, 14, -8, 0, 0); c.bezierCurveTo(-14, -8, -16, -24, 0, -44); c.fill(); },
+  gada: function (c) { c.beginPath(); c.arc(0, -22, 20, 0, 7); c.moveTo(0, -2); c.lineTo(0, 42); c.moveTo(-8, 42); c.lineTo(8, 42); c.moveTo(0, -42); c.lineTo(0, -50); c.moveTo(-20, -22); c.lineTo(-28, -22); c.moveTo(20, -22); c.lineTo(28, -22); c.moveTo(-6, 8); c.lineTo(6, 8); c.stroke(); },
+  book: function (c) { c.beginPath(); c.moveTo(0, -20); c.bezierCurveTo(-14, -32, -32, -32, -44, -24); c.lineTo(-44, 26); c.bezierCurveTo(-32, 18, -14, 18, 0, 30); c.bezierCurveTo(14, 18, 32, 18, 44, 26); c.lineTo(44, -24); c.bezierCurveTo(32, -32, 14, -32, 0, -20); c.moveTo(0, -20); c.lineTo(0, 30); c.stroke(); },
+  moon: function (c) { c.save(); c.beginPath(); c.arc(0, 0, 38, 0, 7); c.clip(); c.beginPath(); c.rect(-50, -50, 100, 100); c.arc(16, -10, 31, 0, 7); c.fill('evenodd'); c.restore(); },
+  star: function (c) { c.beginPath(); c.moveTo(0, -44); c.quadraticCurveTo(5, -5, 44, 0); c.quadraticCurveTo(5, 5, 0, 44); c.quadraticCurveTo(-5, 5, -44, 0); c.quadraticCurveTo(-5, -5, 0, -44); c.fill(); },
+  leaf: function (c) { c.beginPath(); c.moveTo(-34, 34); c.bezierCurveTo(-46, -8, -2, -42, 38, -36); c.bezierCurveTo(44, 2, 12, 44, -34, 34); c.moveTo(-34, 34); c.lineTo(10, -10); c.stroke(); },
+  tree: function (c) { c.beginPath(); c.arc(0, -14, 28, 0, 7); c.moveTo(0, 14); c.lineTo(0, 44); c.moveTo(0, 28); c.lineTo(14, 16); c.moveTo(-18, 44); c.lineTo(18, 44); c.stroke(); },
+  crown: function (c) { c.beginPath(); c.moveTo(-38, 26); c.lineTo(-42, -22); c.lineTo(-18, 0); c.lineTo(0, -30); c.lineTo(18, 0); c.lineTo(42, -22); c.lineTo(38, 26); c.closePath(); c.moveTo(-38, 38); c.lineTo(38, 38); c.stroke(); },
+  fish: function (c) { c.beginPath(); c.moveTo(-40, 0); c.quadraticCurveTo(-8, -34, 22, -2); c.lineTo(44, -22); c.lineTo(44, 22); c.lineTo(22, 2); c.quadraticCurveTo(-8, 34, -40, 0); c.stroke(); c.beginPath(); c.arc(-22, -4, 3.5, 0, 7); c.fill(); },
+  lantern: function (c) { c.beginPath(); c.arc(0, -34, 14, Math.PI, 0); c.moveTo(-16, -22); c.lineTo(16, -22); c.moveTo(-20, -22); c.quadraticCurveTo(-30, 8, -20, 34); c.lineTo(20, 34); c.quadraticCurveTo(30, 8, 20, -22); c.moveTo(-24, 44); c.lineTo(24, 44); c.stroke(); c.beginPath(); c.moveTo(0, -12); c.bezierCurveTo(10, 0, 8, 10, 0, 16); c.bezierCurveTo(-8, 10, -10, 0, 0, -12); c.fill(); }
+};
+var STORY_EMB = { 'hi-betal-pehli': 'crown', 'hi-birbal-khichdi': 'crown', 'hi-tenali-moorkh': 'crown', 'en-kings-tea': 'crown', 'bn-gopal-bhar': 'crown', 'en-lantern-keeper': 'lantern', 'en-little-lamp': 'lantern', 'hi-deepak-udaan': 'lantern', 'bn-chhoto-pradip': 'lantern', 'hi-chandni-nagar': 'moon', 'bn-ghumer-golpo': 'moon', 'hi-teen-machhliyan': 'fish', 'en-asha-sea': 'fish', 'hi-bandar-magar': 'fish', 'en-woodcutter': 'tree', 'en-mountain-village': 'tree', 'hi-kisan-beti': 'leaf', 'hi-bansuri': 'leaf', 'en-golden-egg': 'star', 'hi-ekta': 'star' };
+function emblemFor() {
+  if (!DOC) return 'book';
+  if (DOC.kind === 'gita') return 'wheel';
+  if (DOC.kind !== 'book' || !DOC.book) return 'book';
+  var id = DOC.book.id; if (id === 'hi-hanuman-chalisa') return 'gada'; if (id === 'hi-aarti-sangrah') return 'diya'; if (id === 'sa-mantra-stuti') return 'om';
+  if (STORY_EMB[id]) return STORY_EMB[id];
+  if (DOC.book.cat === 'spiritual') return 'diya';
+  var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return ['star', 'leaf', 'moon', 'tree', 'book'][h % 5];
+}
 var SH_STYLES = [['parchment', 'Parchment'], ['night', 'Night'], ['saffron', 'Saffron']];
 function dlBlob(blob, name) { var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
 function shareSource() {
@@ -2821,7 +2844,7 @@ function shareSource() {
   while (u && (!u.ok || u.kind === 'head' || u.head) && i < m.units.length - 1) u = m.units[++i];
   if (!u || !u.text) return null;
   var txt = u.text.replace(/[ \t]+/g, ' ').trim(), gi = DOC.kind === 'gita' ? window.GITA_INDEX[P.page - 1] : null;
-  if (DOC.kind !== 'gita') txt = txt.replace(/\s*\n\s*/g, ' ');
+  if (DOC.kind !== 'gita') txt = txt.replace(/\s*\n\s*/g, ' '); else txt = txt.split('\n').filter(function (l) { return !/उवाच\s*$/.test(l.trim()); }).join('\n').trim() || txt;
   if (txt.length > 420) txt = txt.slice(0, 420).replace(/\s+\S*$/, '') + '…';
   return DOC.kind === 'gita'
     ? { text: txt, ref: 'Bhagavad Gita ' + P.page + '.' + u.no, sub: gi ? gi.name : '', name: 'vachak-gita-' + P.page + '-' + u.no }
@@ -2843,7 +2866,8 @@ async function drawCard(cv, st, d) {
   var g = ctx.createLinearGradient(0, 0, W * 0.3, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = T.acc; ctx.globalAlpha = 0.55; ctx.lineWidth = 3; ctx.strokeRect(46, 46, W - 92, H - 92); ctx.globalAlpha = 0.25; ctx.strokeRect(60, 60, W - 120, H - 120); ctx.globalAlpha = 1;
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = T.acc;
-  ctx.font = '400 96px "Tiro Devanagari Hindi", serif'; ctx.fillText('ॐ', W / 2, 220);
+  if (d.emb === 'om') { ctx.font = '400 96px "Tiro Devanagari Hindi", serif'; ctx.fillText('ॐ', W / 2, 220); }
+  else if (EMB[d.emb]) { ctx.save(); ctx.translate(W / 2, 176); ctx.scale(1.55, 1.55); ctx.strokeStyle = T.acc; ctx.fillStyle = T.acc; ctx.lineWidth = 3.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; EMB[d.emb](ctx); ctx.restore(); }
   var box = { x: 120, w: W - 240, top: 290, bot: 1060 }, size = 78, lines, lh;
   for (; size >= 32; size -= 2) { ctx.font = '400 ' + size + 'px "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif'; lines = wrapLines(ctx, d.text, box.w); lh = size * 1.62; if (lines.length * lh <= box.bot - box.top) break; }
   var y = box.top + ((box.bot - box.top) - lines.length * lh) / 2 + size; ctx.fillStyle = T.ink;
@@ -2855,7 +2879,7 @@ async function drawCard(cv, st, d) {
 }
 function shareOpen() {
   var d = shareSource(); if (!d) { toast('Open a book or the Gita first.'); return; }
-  SH.text = d.text; SH.ref = d.ref; SH.sub = d.sub; SH.name = d.name;
+  SH.text = d.text; SH.ref = d.ref; SH.sub = d.sub; SH.name = d.name; SH.emb = emblemFor();
   var o = $('#shOv'); o.hidden = false; $('#shChips').innerHTML = SH_STYLES.map(function (s) { return '<button type="button" class="h-chip' + (SH.style === s[0] ? ' on' : '') + '" data-shs="' + s[0] + '">' + s[1] + '</button>'; }).join('');
   drawCard($('#shCv'), SH.style, SH); setTimeout(function () { $('#shGo').focus(); }, 40);
 }
