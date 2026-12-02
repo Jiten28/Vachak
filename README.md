@@ -70,3 +70,8 @@ The stories on the shelf are original retellings written for this project. Pleas
 - Typo-tolerant, ignores nukta / anusvara / long-short vowel / ZWJ differences, matches word starts, and understands Roman spelling of Hindi words (krishna, dharma, karm yog) in both directions.
 - Type a verse number such as 2.47 to jump straight to it. Chips narrow it to Gita, Stories, Spiritual or My PDFs (PDF titles only; to search inside a PDF open it and use Search in this book).
 - "Search in this book" now uses the same fuzzy matching.
+
+## Step 5
+- Share a line as a picture: the share icon in the top bar makes a 1080x1350 card (Parchment / Night / Saffron) and shares or saves it. Made on the device; nothing is uploaded.
+- Backup: Settings > Backup saves bookmarks, highlights, progress, stats and pronunciation fixes to a .json file; Restore merges a file back in. PDFs are not included.
+- Learn by repeating: player menu (the sliders button) > Learn by repeating: read each line x2, x3, x5 or looped, with an optional pause so you can say it yourself.

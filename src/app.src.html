@@ -562,6 +562,13 @@ html, body { overscroll-behavior: none; }
 .gs-row small { color: var(--ink-2); }
 .gs mark { background: color-mix(in srgb, #F4C95D 60%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
 @media (min-width: 861px) { .gs-in { padding-top: 36px; } }
+
+/* ---- share card ---- */
+.shov { position: fixed; inset: 0; z-index: 68; background: rgba(8,14,17,.62); display: grid; place-items: center; padding: 16px; overflow: auto; }
+.shov[hidden] { display: none; }
+.shbox { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 12px; width: min(420px, 100%); max-height: 100%; justify-items: center; box-shadow: 0 24px 70px -16px rgba(0,0,0,.6); }
+.shbox canvas { width: auto; height: auto; max-width: 100%; max-height: min(56vh, 520px); border-radius: 12px; box-shadow: 0 6px 22px -8px rgba(0,0,0,.4); }
+.shbox .btn-row { justify-content: center; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -582,6 +589,7 @@ html, body { overscroll-behavior: none; }
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8.5M17 7h3M4 17h3M11.5 17H20"/><circle cx="14.8" cy="7" r="2.2"/><circle cx="9.2" cy="17" r="2.2"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4.5M8 8l4-3.5L16 8M5.5 12.5V19h13v-6.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 </svg>
 
@@ -641,6 +649,7 @@ html, body { overscroll-behavior: none; }
         <button class="icon-btn" id="pgNext" type="button" aria-label="Next page"><svg class="i"><use href="#i-right"/></svg></button>
       </div>
       <button class="icon-btn" id="bmBtn" type="button" aria-pressed="false" aria-label="Bookmark this line"><svg class="i"><use href="#i-mark"/></svg></button>
+      <button class="icon-btn" id="shareBtn" type="button" aria-label="Share this line as a picture"><svg class="i"><use href="#i-share"/></svg></button>
       <button class="icon-btn hide-sm" id="srchBtn" type="button" aria-label="Search in this book"><svg class="i"><use href="#i-search"/></svg></button>
       <button class="icon-btn hide-sm" id="fontDown" type="button" aria-label="Smaller text"><span style="font-weight:700;font-size:.8rem">A−</span></button>
       <button class="icon-btn hide-sm" id="fontUp" type="button" aria-label="Larger text"><span style="font-weight:700;font-size:1.05rem">A+</span></button>
@@ -684,6 +693,7 @@ html, body { overscroll-behavior: none; }
 
 <div class="home" id="home" hidden role="region" aria-label="Home"><div id="homeView"></div></div>
 <div class="gs" id="gs" hidden role="dialog" aria-label="Search"><div class="gs-in"><div class="gs-bar"><button class="ib" type="button" data-gs="close" aria-label="Close search"><svg aria-hidden="true"><use href="#i-left"/></svg></button><div class="gs-field"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="gsQ" placeholder="Search Gita, stories, prayers…" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-controls="gsOut" aria-expanded="true" lang="hi"></div></div><div class="h-quick" id="gsChips"></div><div class="gs-out" id="gsOut" role="listbox" aria-live="polite"></div></div></div>
+<div class="shov" id="shOv" hidden role="dialog" aria-label="Share this line as a picture"><div class="shbox"><canvas id="shCv" width="1080" height="1350" aria-label="Preview of the picture"></canvas><div class="h-quick" id="shChips"></div><div class="btn-row"><button type="button" class="btn primary" id="shGo">Share</button><button type="button" class="btn" id="shSave">Save picture</button><button type="button" class="btn quiet" id="shClose">Close</button></div></div></div>
 <div class="asheet" id="asheet" hidden><div class="as-card" role="dialog" aria-modal="true" aria-labelledby="asTitle"><b id="asTitle"></b><div id="asBtns" style="display:grid;gap:8px"></div></div></div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackMsg"></span><span id="snackBtns"></span></div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
@@ -725,9 +735,10 @@ var S = {
   rate: store.get('rate', 0.9), gap: store.get('gap', 350), lang: store.get('lang', 'auto'), repair: store.get('repair', 'auto'),
   font: store.get('font', 1.4), mode: store.get('mode', 'system'), palette: store.get('palette', 'mayur'), engine: store.get('engine', null),
   ui: store.get('ui', 'auto'), player: store.get('player', 'compact'), rail: store.get('rail', 'open'), pVoiceHi: store.get('pVoiceHi', ''), pVoiceEn: store.get('pVoiceEn', ''),
-  voiceHi: store.get('voiceHi', ''), voiceEn: store.get('voiceEn', ''), auto: store.get('auto', true), lock: store.get('lock', false), after: store.get('after', 'ask'), autoRemove: store.get('autoRemove', true) !== false
+  voiceHi: store.get('voiceHi', ''), voiceEn: store.get('voiceEn', ''), auto: store.get('auto', true), lock: store.get('lock', false), after: store.get('after', 'ask'), rep: store.get('rep', '1'), echo: store.get('echo', false) === true, autoRemove: store.get('autoRemove', true) !== false
 };
 if (['ask', 'auto', 'stop'].indexOf(S.after) < 0) S.after = 'ask';
+if (['1', '2', '3', '5', 'loop'].indexOf(String(S.rep)) < 0) S.rep = '1'; S.rep = String(S.rep);
 function save(k) { store.set(k, S[k]); }
 /* The optional Google Cloud voice was removed. Wipe anything an earlier version left in this browser. */
 (function () { try { ['gKey', 'gVoiceHi', 'gVoiceEn'].forEach(function (k) { localStorage.removeItem('vachak.' + k); }); } catch (e) {} if (S.engine === 'google') { S.engine = null; save('engine'); } })();
@@ -1495,11 +1506,17 @@ async function loop(t) {
       var u = m.units[P.idx];
       markCurrent();
       if (u.ok) {
-        var t0 = Date.now();
-        await speakUnit(u, t);
-        if (t !== P.token) return;
-        stat('units', 1); stat('secs', Math.min(60, (Date.now() - t0) / 1000));
-        if (sleepCheck(false)) return;
+        var many = !(u.kind === 'head' || u.head), reps = many ? (S.rep === 'loop' ? 1e9 : (+S.rep || 1)) : 1;
+        for (var rp = 0; rp < reps; rp++) {
+          var t0 = Date.now();
+          await speakUnit(u, t);
+          if (t !== P.token) return;
+          var spoke = Date.now() - t0;
+          if (rp === 0) { stat('units', 1); stat('secs', Math.min(60, spoke / 1000)); }
+          if (sleepCheck(false)) return;
+          if (many && S.echo) { await sleep(Math.min(20000, Math.max(1800, spoke * 1.15)), t); if (t !== P.token) return; }
+          else if (rp < reps - 1) { await sleep(Math.max(500, S.gap), t); if (t !== P.token) return; }
+        }
         await sleep(u.gap || S.gap, t);
         if (t !== P.token) return;
       }
@@ -1725,6 +1742,7 @@ function buildSettings() {
   h += '<div class="group"><h3>Reading stats</h3><div class="statrow"><div><b>' + dayInfo().pages + '</b><small>pages today</small></div><div><b>' + dayInfo().mins + '</b><small>minutes today</small></div><div><b>' + streakDays() + '</b><small>day streak</small></div></div>' +
     '<div class="mini" role="img" aria-label="Minutes listened in the last 7 days">' + wk.map(function (x) { return '<span><i style="height:' + Math.round(x[1].mins / mx * 100) + '%"></i></span>'; }).join('') + '</div><div class="minil">' + wk.map(function (x) { return '<span>' + 'SMTWTFS'[x[0].getDay()] + '</span>'; }).join('') + '</div></div>';
   h += '<div class="group"><h3>Pronunciation fixes</h3><span class="hint">If a word is read wrongly, write it as it appears and how it should sound. Example: Sri → Shri.</span><div class="pron"><input id="prA" placeholder="Written as" aria-label="Written as"><input id="prB" placeholder="Say it as" aria-label="Say it as"><button type="button" class="btn" id="prAdd">Add</button></div><div id="prList"></div></div>';
+  h += '<div class="group"><h3>Backup</h3><span class="hint">Save your bookmarks, highlights, progress, reading stats and pronunciation fixes to a file, and bring them back on another phone or after clearing the browser. PDFs themselves are not included; add them again.</span><div class="btn-row"><button type="button" class="btn" id="bkSave">Save a backup file</button><button type="button" class="btn" id="bkLoad">Restore from a backup</button></div><input type="file" id="bkFile" accept="application/json,.json" hidden></div>';
   h += '<div class="group"><h3>Storage and data</h3><div class="row hint" id="stoInfo">Checking…</div><div class="btn-row"><button type="button" class="btn" id="clrData">Clear bookmarks, stats and history</button></div></div>';
   h += '<div class="group"><h3>Shortcuts</h3><div class="row hint">Space play or pause · ← → previous or next line · PageUp PageDown change page · [ ] speed · B bookmark · H highlight</div></div>';
   el.panelBody.innerHTML = h;
@@ -1753,6 +1771,7 @@ function buildSettings() {
   $('#prAdd').onclick = function () { var a = $('#prA').value.trim(), b = $('#prB').value.trim(); if (!a || !b) return toast('Fill both boxes.'); PRON.push([a, b]); store.set('pron', PRON); $('#prA').value = ''; $('#prB').value = ''; prList(); applyPronNow(); toast('Saved.', 1500); };
   $('#prList').onclick = function (e) { var r = e.target.closest('[data-pr]'); if (!r) return; PRON.splice(+r.dataset.pr, 1); store.set('pron', PRON); prList(); applyPronNow(); };
   (async function () { var t = ''; try { var est = await navigator.storage.estimate(); t = 'This app uses about ' + Math.round((est.usage || 0) / 1048576) + ' MB on this device (voices, offline files and your reading data).'; } catch (e) { t = 'Storage information is not available in this browser.'; } var n = $('#stoInfo'); if (n) n.textContent = t; })();
+  $('#bkSave').onclick = backupSave; $('#bkLoad').onclick = function () { $('#bkFile').click(); }; $('#bkFile').onchange = function (e) { backupRestore(e.target.files[0]); e.target.value = ''; };
   $('#clrData').onclick = function () { if (!confirm('Clear all bookmarks, highlights, reading stats and the reading history? Downloaded voices are kept.')) return; saved = []; ST = { days: {} }; store.set('saved', saved); store.set('stats', ST); try { localStorage.removeItem('vachak.last'); localStorage.removeItem('vachak.prog'); PROG = {}; Object.keys(localStorage).forEach(function (k) { if (k.indexOf('vachak.pos.') === 0) localStorage.removeItem(k); }); } catch (e) {} renderSavedCount(); renderDay(); renderContinue(); applyHl(); updateBm(); buildSettings(); toast('Cleared.'); };
   $('#testV').onclick = async function () {
     var was = P.playing; if (was) pause();
@@ -2131,7 +2150,7 @@ el.homeView.addEventListener('click', function (e) {
   else if (a === 'reset:spiritual') resetShelf('spiritual');
   else if (a === 'clearpdfs') asOpen('Remove all saved PDFs?', [['Remove all ' + PDFS.length + ' PDFs from this device', function () { Promise.all(PDFS.slice().map(function (m) { return removePdf(m.key); })).then(function () { renderHome(); toast('Removed.'); }); }, 'danger', 'Tap again to remove them all'], ['Cancel', function () {}]]);
 });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.asheet.hidden) asClose(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !el.asheet.hidden) asClose(); else if (e.key === 'Escape' && !$('#shOv').hidden) shareClose(); });
 function setSeekLab(p, frac) {
   var gi = window.GITA_INDEX[p - 1];
   el.seekWhere.textContent = !DOC ? '' : DOC.kind === 'gita' ? 'Chapter ' + p + (gi ? ' · ' + gi.name : '') : 'Page ' + fmt(p) + ' of ' + fmt(DOC.pages);
@@ -2244,6 +2263,7 @@ async function buildPop() {
   h += '<div class="grp"><p class="grp-t">Voice</p><div role="radiogroup" aria-label="Voice">' + rows + '</div></div>' + packRows;
   h += '<div class="grp"><p class="grp-t">Speed</p>' + seg('segRate', [[0.7, '0.7×'], [0.8, '0.8×'], [0.9, '0.9×'], [1, '1×'], [1.1, '1.1×'], [1.25, '1.25×'], [1.5, '1.5×']], closestRate(S.rate)) + '</div>';
   h += '<div class="grp"><p class="grp-t">Sleep timer · ' + esc(sleepLabel()) + '</p>' + seg('segSleep', [['0', 'Off'], ['15', '15 min'], ['30', '30 min'], ['45', '45 min'], ['60', '1 hour'], ['page', 'End of page']], SL.end ? 'x' : SL.page ? 'page' : '0') + '</div>';
+  h += '<div class="grp"><p class="grp-t">Learn by repeating</p>' + seg('segRep', [['1', 'Off'], ['2', '×2'], ['3', '×3'], ['5', '×5'], ['loop', 'Loop']], S.rep) + '<label class="toggle" style="margin-top:8px"><input type="checkbox" id="popEcho"' + (S.echo ? ' checked' : '') + '>Leave a pause for me to say it</label><span class="hint" style="color:var(--ink-2);font-size:.8rem">Each line is read again, or paused for as long as it took to read, so you can repeat it aloud.</span></div>';
   h += '<div class="grp"><label class="toggle"><input type="checkbox" id="popAuto"' + (S.auto ? ' checked' : '') + '>Continue to the next page automatically</label></div>';
   h += '<div class="foot"><button type="button" class="btn" id="popTest">Play a sample</button><button type="button" class="btn quiet" id="popMore">Manage voices in Settings</button></div>';
   el.popBody.innerHTML = h;
@@ -2263,6 +2283,7 @@ el.popBody.addEventListener('click', async function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.id === 'popTest') { sampleVoice(); return; }
   if (b.id === 'popMore') { closePop(); openPanel('settings'); return; }
+  var rpb = b.closest('#segRep'); if (rpb) { S.rep = b.dataset.v; save('rep'); buildPop(); toast(S.rep === '1' ? 'Repeat is off.' : S.rep === 'loop' ? 'Each line repeats until you move on.' : 'Each line is read ' + S.rep + ' times.', 2200); return; }
   var sl = b.closest('#segSleep'); if (sl) { setSleep(b.dataset.v); buildPop(); return; }
   var r = b.closest('#segRate'); if (r) { el.rateSel.value = String(closestRate(+b.dataset.v)); el.rateSel.dispatchEvent(new Event('change')); Array.prototype.forEach.call(r.children, function (x) { x.setAttribute('aria-pressed', x === b); }); return; }
   var act = b.dataset.act; if (!act) return;
@@ -2275,7 +2296,7 @@ el.popBody.addEventListener('click', async function (e) {
   }
   selectPackVoice(kind, id);
 });
-el.popBody.addEventListener('change', function (e) { if (e.target.id === 'popAuto') { S.auto = e.target.checked; save('auto'); el.autoAdv.checked = S.auto; } });
+el.popBody.addEventListener('change', function (e) { if (e.target.id === 'popEcho') { S.echo = e.target.checked; save('echo'); } if (e.target.id === 'popAuto') { S.auto = e.target.checked; save('auto'); el.autoAdv.checked = S.auto; } });
 el.voiceBadge.onclick = openPop; el.tuneBtn.onclick = openPop;
 dragSheet(el.grabPop, el.pop, function () { closePop(); });
 
@@ -2648,6 +2669,127 @@ async function gsGo(it) {
   });
 })();
 (window.requestIdleCallback || function (f) { setTimeout(f, 2500); })(function () { SE.build().catch(function () {}); }, { timeout: 6000 });
+
+
+/* ---------- share a verse as a picture ---------- */
+var SH = { style: 'parchment', text: '', ref: '', sub: '', name: 'vachak-verse' };
+var SH_STYLES = [['parchment', 'Parchment'], ['night', 'Night'], ['saffron', 'Saffron']];
+function dlBlob(blob, name) { var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+function shareSource() {
+  if (!DOC || !P.model || DOC.kind === 'text') return null;
+  var m = P.model, i = P.idx, u = m.units[i];
+  while (u && (!u.ok || u.kind === 'head' || u.head) && i < m.units.length - 1) u = m.units[++i];
+  if (!u || !u.text) return null;
+  var txt = u.text.replace(/[ \t]+/g, ' ').trim(), gi = DOC.kind === 'gita' ? window.GITA_INDEX[P.page - 1] : null;
+  if (DOC.kind !== 'gita') txt = txt.replace(/\s*\n\s*/g, ' ');
+  if (txt.length > 420) txt = txt.slice(0, 420).replace(/\s+\S*$/, '') + '…';
+  return DOC.kind === 'gita'
+    ? { text: txt, ref: 'Bhagavad Gita ' + P.page + '.' + u.no, sub: gi ? gi.name : '', name: 'vachak-gita-' + P.page + '-' + u.no }
+    : { text: txt, ref: DOC.title, sub: 'Page ' + P.page, name: 'vachak-' + String(DOC.title).replace(/[^\wऀ-ॿঀ-৿]+/g, '-').slice(0, 30) };
+}
+function wrapLines(ctx, text, maxW) {
+  var out = [];
+  text.split('\n').forEach(function (para) {
+    var words = para.split(/\s+/).filter(Boolean), line = '';
+    words.forEach(function (w) { var t = line ? line + ' ' + w : w; if (line && ctx.measureText(t).width > maxW) { out.push(line); line = w; } else line = t; });
+    if (line) out.push(line);
+  });
+  return out;
+}
+async function drawCard(cv, st, d) {
+  var W = 1080, H = 1350, ctx = cv.getContext('2d'); cv.width = W; cv.height = H;
+  var T = { parchment: { bg: ['#F7F0E1', '#EFE4CC'], ink: '#2B2118', acc: '#B5471F', soft: '#7A6A55' }, night: { bg: ['#12303A', '#0B1B21'], ink: '#F5EDD9', acc: '#F4C95D', soft: '#A9BBB9' }, saffron: { bg: ['#E8782B', '#B5471F'], ink: '#FFF8EC', acc: '#FFE3A3', soft: '#FFE9C9' } }[st] || null;
+  try { await document.fonts.load('400 60px "Tiro Devanagari Hindi"', d.text + d.sub); await document.fonts.load('700 30px "Hanken Grotesk"', d.ref); } catch (e) {}
+  var g = ctx.createLinearGradient(0, 0, W * 0.3, H); g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = T.acc; ctx.globalAlpha = 0.55; ctx.lineWidth = 3; ctx.strokeRect(46, 46, W - 92, H - 92); ctx.globalAlpha = 0.25; ctx.strokeRect(60, 60, W - 120, H - 120); ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = T.acc;
+  ctx.font = '400 96px "Tiro Devanagari Hindi", serif'; ctx.fillText('ॐ', W / 2, 220);
+  var box = { x: 120, w: W - 240, top: 290, bot: 1060 }, size = 78, lines, lh;
+  for (; size >= 32; size -= 2) { ctx.font = '400 ' + size + 'px "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif'; lines = wrapLines(ctx, d.text, box.w); lh = size * 1.62; if (lines.length * lh <= box.bot - box.top) break; }
+  var y = box.top + ((box.bot - box.top) - lines.length * lh) / 2 + size; ctx.fillStyle = T.ink;
+  lines.forEach(function (l) { ctx.fillText(l, W / 2, y); y += lh; });
+  ctx.fillStyle = T.acc; ctx.globalAlpha = 0.7; ctx.fillRect(W / 2 - 60, 1100, 120, 3); ctx.globalAlpha = 1;
+  ctx.font = '700 38px "Hanken Grotesk", system-ui, sans-serif'; ctx.fillStyle = T.acc; ctx.fillText(d.ref, W / 2, 1168);
+  if (d.sub) { ctx.font = '400 32px "Tiro Devanagari Hindi", "Hanken Grotesk", serif'; ctx.fillStyle = T.soft; ctx.fillText(d.sub, W / 2, 1218); }
+  ctx.font = '600 28px "Hanken Grotesk", system-ui, sans-serif'; ctx.fillStyle = T.soft; ctx.fillText('वाचक · Vachak', W / 2, 1280);
+}
+function shareOpen() {
+  var d = shareSource(); if (!d) { toast('Open a book or the Gita first.'); return; }
+  SH.text = d.text; SH.ref = d.ref; SH.sub = d.sub; SH.name = d.name;
+  var o = $('#shOv'); o.hidden = false; $('#shChips').innerHTML = SH_STYLES.map(function (s) { return '<button type="button" class="h-chip' + (SH.style === s[0] ? ' on' : '') + '" data-shs="' + s[0] + '">' + s[1] + '</button>'; }).join('');
+  drawCard($('#shCv'), SH.style, SH); setTimeout(function () { $('#shGo').focus(); }, 40);
+}
+function shareClose() { $('#shOv').hidden = true; }
+function shareBlob() { return new Promise(function (r) { $('#shCv').toBlob(r, 'image/png'); }); }
+$('#shOv').addEventListener('click', async function (e) {
+  if (e.target === this) { shareClose(); return; }
+  var t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.shs) { SH.style = t.dataset.shs; Array.prototype.forEach.call($('#shChips').children, function (b) { b.classList.toggle('on', b === t); }); drawCard($('#shCv'), SH.style, SH); }
+  else if (t.id === 'shClose') shareClose();
+  else if (t.id === 'shSave') { var b = await shareBlob(); if (b) { dlBlob(b, SH.name + '.png'); toast('Saved the picture.', 1800); } }
+  else if (t.id === 'shGo') {
+    var bl = await shareBlob(); if (!bl) return; var f = new File([bl], SH.name + '.png', { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: SH.ref }); return; } } catch (x) { if (x && x.name === 'AbortError') return; }
+    dlBlob(bl, SH.name + '.png'); toast('Saved the picture. Share it from your gallery or downloads.', 3500);
+  }
+});
+el.shareBtn = $('#shareBtn'); el.shareBtn.onclick = shareOpen;
+
+/* ---------- backup and restore (a file you keep; nothing leaves your device) ---------- */
+var BK_KEYS = /^(saved|stats|pron|prog|last|recent|rate|gap|lang|repair|font|mode|palette|ui|player|auto|lock|after|autoRemove|rep|echo|pos\.[\w:.\-]{1,120})$/;
+function backupObject() {
+  var d = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('vachak.') !== 0) continue; var n = k.slice(7); if (!BK_KEYS.test(n)) continue; try { d[n] = JSON.parse(localStorage.getItem(k)); } catch (e) {} } } catch (e) {}
+  return { app: 'vachak', v: 1, at: new Date().toISOString(), data: d };
+}
+function backupSave() {
+  var o = backupObject(), blob = new Blob([JSON.stringify(o)], { type: 'application/json' });
+  dlBlob(blob, 'vachak-backup-' + o.at.slice(0, 10) + '.json'); toast('Backup saved. Keep the file somewhere safe.', 3500);
+}
+function isNum(x) { return typeof x === 'number' && isFinite(x); }
+function restoreMerge(o) {
+  if (!o || o.app !== 'vachak' || !o.data || typeof o.data !== 'object' || Array.isArray(o.data)) throw new Error('This is not a Vachak backup.');
+  var d = o.data, n = 0;
+  Object.keys(d).forEach(function (k) {
+    if (!BK_KEYS.test(k)) return; var v = d[k];
+    if (k === 'saved') {
+      if (!Array.isArray(v)) return; var cur = store.get('saved', []), seen = {};
+      cur.forEach(function (x) { seen[[x.k, x.h, x.p, x.i].join('|')] = 1; });
+      v.forEach(function (x) { if (x && typeof x.k === 'string' && typeof x.t === 'string' && isNum(+x.p) && isNum(+x.i) && !seen[[x.k, x.h, x.p, x.i].join('|')]) { cur.push({ k: x.k.slice(0, 160), d: String(x.d || '').slice(0, 160), kind: String(x.kind || ''), p: +x.p, i: +x.i, t: x.t.slice(0, 200), h: x.h ? 1 : 0, ts: +x.ts || 0 }); n++; } });
+      cur.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); }); store.set('saved', cur.slice(-600));
+    } else if (k === 'stats') {
+      if (!v || typeof v.days !== 'object') return; var s = store.get('stats', { days: {} }); if (!s.days) s.days = {};
+      Object.keys(v.days).forEach(function (dk) { if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) return; var a = s.days[dk] || (s.days[dk] = {}), b = v.days[dk]; ['pages', 'units', 'secs'].forEach(function (f) { if (isNum(+b[f])) a[f] = Math.max(+a[f] || 0, +b[f]); }); });
+      store.set('stats', s); n++;
+    } else if (k === 'pron') {
+      if (!Array.isArray(v)) return; var p = store.get('pron', []), has = {}; p.forEach(function (r) { has[r[0] + '\u0001' + r[1]] = 1; });
+      v.forEach(function (r) { if (Array.isArray(r) && typeof r[0] === 'string' && typeof r[1] === 'string' && !has[r[0] + '\u0001' + r[1]]) { p.push([r[0].slice(0, 80), r[1].slice(0, 80)]); n++; } }); store.set('pron', p.slice(0, 200));
+    } else if (k === 'prog') {
+      if (!v || typeof v !== 'object' || Array.isArray(v)) return; var g = store.get('prog', {});
+      Object.keys(v).forEach(function (pk) { var b = v[pk], a = g[pk]; if (!b || typeof b !== 'object' || pk.length > 160) return; var nb = { f: Math.max(0, Math.min(1, +b.f || 0)), done: !!b.done, t: +b.t || 0, i: +b.i || 0 };
+        if (!a || (nb.done && !a.done) || (!a.done && nb.f > (+a.f || 0))) { g[pk] = Object.assign({}, a || {}, nb); n++; } });
+      store.set('prog', g);
+    } else if (k === 'recent') {
+      if (!Array.isArray(v)) return; var r = store.get('recent', []); v.forEach(function (x) { if (typeof x === 'string' && r.indexOf(x) < 0) r.push(x.slice(0, 80)); }); store.set('recent', r.slice(0, 6));
+    } else if (k === 'last' || /^pos\./.test(k) || !/^(stats|saved|pron|prog|recent)$/.test(k)) {
+      if (store.get(k, null) !== null) return;
+      if (k === 'last') { if (!v || typeof v.key !== 'string') return; v = { kind: String(v.kind), id: String(v.id || ''), key: v.key.slice(0, 160), title: String(v.title || '').slice(0, 200), p: +v.p || 1, i: +v.i || 0, n: +v.n || 0 }; }
+      else if (/^pos\./.test(k)) { if (!v || typeof v !== 'object') return; v = { p: +v.p || 1, i: +v.i || 0 }; }
+      else if (['string', 'number', 'boolean'].indexOf(typeof v) < 0 || (typeof v === 'string' && v.length > 200)) return;
+      store.set(k, v); n++;
+    }
+  });
+  return n;
+}
+function backupRestore(file) {
+  if (!file) return; if (file.size > 3 * 1048576) { toast('That file is too large to be a Vachak backup.', 4000); return; }
+  var fr = new FileReader();
+  fr.onload = function () {
+    try { var n = restoreMerge(JSON.parse(String(fr.result))); toast(n ? 'Restored ' + n + ' items. Reloading…' : 'Nothing new to restore. Reloading…', 2500); setTimeout(function () { location.reload(); }, 1200); }
+    catch (e) { toast(e && e.message && /Vachak/.test(e.message) ? e.message : 'Could not read that file.', 4000); }
+  };
+  fr.onerror = function () { toast('Could not read that file.', 4000); };
+  fr.readAsText(file);
+}
 
 /* ---------- sloka of the day ---------- */
 async function slokaOfDay() {
