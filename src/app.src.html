@@ -459,10 +459,6 @@ html, body { overscroll-behavior: none; }
 .pron { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
 .pron input, .pron-in { border: 1px solid var(--line); background: var(--sheet); border-radius: 10px; padding: 9px 10px; min-width: 0; }
 /* ---------- home, shelves, splash ---------- */
-.splash { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 6px; transition: opacity .4s ease; }
-.splash.out { opacity: 0; pointer-events: none; }
-.splash .sp-mark { font-family: var(--f-read); font-size: 4.4rem; line-height: 1.1; color: var(--accent-fg); }
-.splash .sp-name { font-weight: 700; letter-spacing: .28em; text-transform: uppercase; font-size: .9rem; color: var(--ink-2); }
 .home { position: fixed; inset: 0; z-index: 25; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px)); }
 .home[hidden] { display: none; }
 @media (max-width: 860px) { .home { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); padding-bottom: 24px; } }
@@ -536,8 +532,7 @@ html, body { overscroll-behavior: none; }
 @media (max-width: 860px) { .snack { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); } }
 .seek-lab { display: flex; justify-content: space-between; gap: 10px; font-size: .78rem; color: var(--ink-3); }
 .seek-lab b { color: var(--accent-fg); font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .splash, .snack { transition: none; } }
-.splash[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .snack { transition: none; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -658,7 +653,6 @@ html, body { overscroll-behavior: none; }
   </main>
 </div>
 
-<div class="splash" id="splash" aria-hidden="true"><div class="sp-mark" lang="hi">वाचक</div><div class="sp-name">Vachak</div></div>
 <div class="home" id="home" hidden role="region" aria-label="Home"><div id="homeView"></div></div>
 <div class="asheet" id="asheet" hidden><div class="as-card" role="dialog" aria-modal="true" aria-labelledby="asTitle"><b id="asTitle"></b><div id="asBtns" style="display:grid;gap:8px"></div></div></div>
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snackMsg"></span><span id="snackBtns"></span></div>
@@ -688,7 +682,7 @@ window.LIBRARY = /*__LIBRARY__*/;
 'use strict';
 var $ = function (s) { return document.querySelector(s); };
 var el = {};
-['app','rail','menuBtn','openBtn','fileInput','docCard','libHome','libPaste','home','homeView','splash','asheet','asTitle','asBtns','snack','snackMsg','snackBtns','seekWhere','seekPct','toc','tocLabel','tabText','tabPage','tabs','pgPrev','pgNext','pgInput','pgTot',
+['app','rail','menuBtn','openBtn','fileInput','docCard','libHome','libPaste','home','homeView','asheet','asTitle','asBtns','snack','snackMsg','snackBtns','seekWhere','seekPct','toc','tocLabel','tabText','tabPage','tabs','pgPrev','pgNext','pgInput','pgTot',
  'fontDown','fontUp','setBtn','stage','textView','pageView','loading','loadMsg','loadBar','seek','prevU','playBtn','playIcon','nextU','nowTitle','nowSub',
  'rateSel','autoAdv','dock','pop','popBody','tuneBtn','libSearch','libSaved','libSavedSub','contWrap','contCard','dayCard','bmBtn','srchBtn','grabPop','voiceBadge','voiceBadgeTxt','bufbar','voiceTip','tabbar','grabRail','grabPanel','installBtn','installTxt','modeBtn','modeIcon','scrim','panel','panelBody','panelTitle','panelClose','toast'].forEach(function (id) { el[id] = document.getElementById(id); });
 
@@ -1939,7 +1933,7 @@ function doneCount(list) { return list.filter(function (b) { return (PROG['book:
 function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 1.05e7 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function contInfo() {
   var l = store.get('last', null); if (!l || !l.title) return null;
-  var key = l.key, f = PROG[key] ? (PROG[key].done ? 1 : +PROG[key].f || 0) : 0;
+  var key = l.key, f = PROG[key] ? (PROG[key].done ? 1 : +PROG[key].f || 0) : (l.kind === 'gita' ? (GCUM[Math.max(0, (+l.p || 1) - 1)] || 0) / GTOT : Math.max(0, ((+l.p || 1) - 1) / Math.max(1, +l.n || 1)));
   var can = l.kind === 'gita' || l.kind === 'book' || (l.kind === 'pdf' && pdfIdx(l.key) >= 0);
   var gi = l.kind === 'gita' ? window.GITA_INDEX[(+l.p || 1) - 1] : null;
   return { l: l, f: f, can: can, sub: l.kind === 'gita' ? 'Chapter ' + (+l.p || 1) + (gi ? ' · ' + gi.name : '') : 'Page ' + (+l.p || 1) + ' of ' + (+l.n || 0) };
@@ -2433,11 +2427,6 @@ if (PATHS.sw && 'serviceWorker' in navigator && /^https?:$/.test(location.protoc
 if ('launchQueue' in window) launchQueue.setConsumer(async function (p) { if (p && p.files && p.files.length) { var f = await p.files[0].getFile(); openPdf(f); } });
 if (store.get('view', 'text') === 'page') P.view = 'text';
 homeShow('home');
-(function () {
-  var sp = el.splash, rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, gone = false;
-  function out() { if (gone) return; gone = true; sp.classList.add('out'); setTimeout(function () { sp.hidden = true; }, rm ? 0 : 450); }
-  sp.onclick = out; setTimeout(out, rm ? 250 : 1000);
-})();
 window.__vachak = { homeShow: homeShow, PROG: PROG, get PDFS() { return PDFS; }, onFinished: onFinished, openStored: openStored, nextUp: nextUp, openGita: openGita, openBook: openBook, Pack: Pack, P: P, S: S, play: play, pause: pause, jump: jump, openText: openText, get DOC() { return DOC; }, buildUnits: buildUnits, openPdf: openPdf };
 })();
 </script>
