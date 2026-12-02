@@ -569,6 +569,12 @@ html, body { overscroll-behavior: none; }
 .shbox { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: grid; gap: 12px; width: min(420px, 100%); max-height: 100%; justify-items: center; box-shadow: 0 24px 70px -16px rgba(0,0,0,.6); }
 .shbox canvas { width: auto; height: auto; max-width: 100%; max-height: min(56vh, 520px); border-radius: 12px; box-shadow: 0 6px 22px -8px rgba(0,0,0,.4); }
 .shbox .btn-row { justify-content: center; }
+.repbtn { gap: 6px; } .repbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; } .repbtn.on { border-color: var(--accent); color: var(--accent-fg); }
+:root[data-player="compact"] .repbtn { display: inline-grid; place-items: center; order: 2; width: 38px; height: 38px; padding: 0; border: 0; background: transparent; border-radius: 19px; position: relative; flex: none; }
+:root[data-player="compact"] .repbtn #repTxt { display: none; }
+:root[data-player="compact"] .repbtn svg { width: 22px; height: 22px; }
+:root[data-player="compact"] .repbtn.on::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+@media (max-width: 860px) { .topbar { flex-wrap: nowrap; gap: 2px; } .topbar .icon-btn { width: 40px; flex: none; } .pager { gap: 0; min-width: 0; margin-left: auto; } .pager input { width: 2.9em; } .pager .tot { min-width: 2.2em; font-size: .88rem; text-align: center; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -589,6 +595,7 @@ html, body { overscroll-behavior: none; }
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8.5M17 7h3M4 17h3M11.5 17H20"/><circle cx="14.8" cy="7" r="2.2"/><circle cx="9.2" cy="17" r="2.2"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3.5 20 6.5l-3 3M20 6.5H9a5 5 0 0 0-5 5M7 20.5l-3-3 3-3M4 17.5h11a5 5 0 0 0 5-5"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4.5M8 8l4-3.5L16 8M5.5 12.5V19h13v-6.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
 </svg>
@@ -677,6 +684,7 @@ html, body { overscroll-behavior: none; }
         </div>
         <div class="now"><div class="l1 mq" id="nowTitle"><span>—</span></div><div class="l2 mq" id="nowSub"><span>—</span></div></div>
         <button class="vbadge" id="voiceBadge" type="button" data-s="idle" title="Voice in use. Tap to change."><span class="dot" aria-hidden="true"></span><span id="voiceBadgeTxt">Voice</span></button>
+        <button class="vbadge repbtn" id="repBtn" type="button" aria-haspopup="dialog" title="Learn by repeating: read each line again, or pause so you can say it"><svg class="i" aria-hidden="true"><use href="#i-repeat"/></svg><span id="repTxt">Repeat</span></button>
         <button class="icon-btn tune-btn" id="tuneBtn" type="button" aria-label="Voice and speed" aria-haspopup="dialog" data-s="idle"><svg class="i"><use href="#i-sliders"/></svg></button>
         <button class="btn quiet" id="voiceTip" type="button" hidden>Sounds robotic? Get a natural voice</button>
         <label class="field">Speed
@@ -1742,6 +1750,7 @@ function buildSettings() {
   h += '<div class="group"><h3>Reading stats</h3><div class="statrow"><div><b>' + dayInfo().pages + '</b><small>pages today</small></div><div><b>' + dayInfo().mins + '</b><small>minutes today</small></div><div><b>' + streakDays() + '</b><small>day streak</small></div></div>' +
     '<div class="mini" role="img" aria-label="Minutes listened in the last 7 days">' + wk.map(function (x) { return '<span><i style="height:' + Math.round(x[1].mins / mx * 100) + '%"></i></span>'; }).join('') + '</div><div class="minil">' + wk.map(function (x) { return '<span>' + 'SMTWTFS'[x[0].getDay()] + '</span>'; }).join('') + '</div></div>';
   h += '<div class="group"><h3>Pronunciation fixes</h3><span class="hint">If a word is read wrongly, write it as it appears and how it should sound. Example: Sri → Shri.</span><div class="pron"><input id="prA" placeholder="Written as" aria-label="Written as"><input id="prB" placeholder="Say it as" aria-label="Say it as"><button type="button" class="btn" id="prAdd">Add</button></div><div id="prList"></div></div>';
+  h += '<div class="group"><h3>Learn by repeating</h3><span class="hint">Good for memorising a verse or a prayer. Each line is read again, or paused so you can say it aloud. You can also change this with the Repeat button in the player.</span>' + seg('segRep2', [['1', 'Off'], ['2', '×2'], ['3', '×3'], ['5', '×5'], ['loop', 'Loop']], S.rep) + '<label class="toggle"><input type="checkbox" id="echo2"' + (S.echo ? ' checked' : '') + '>Leave a pause for me to say it</label></div>';
   h += '<div class="group"><h3>Backup</h3><span class="hint">Save your bookmarks, highlights, progress, reading stats and pronunciation fixes to a file, and bring them back on another phone or after clearing the browser. PDFs themselves are not included; add them again.</span><div class="btn-row"><button type="button" class="btn" id="bkSave">Save a backup file</button><button type="button" class="btn" id="bkLoad">Restore from a backup</button></div><input type="file" id="bkFile" accept="application/json,.json" hidden></div>';
   h += '<div class="group"><h3>Storage and data</h3><div class="row hint" id="stoInfo">Checking…</div><div class="btn-row"><button type="button" class="btn" id="clrData">Clear bookmarks, stats and history</button></div></div>';
   h += '<div class="group"><h3>Shortcuts</h3><div class="row hint">Space play or pause · ← → previous or next line · PageUp PageDown change page · [ ] speed · B bookmark · H highlight</div></div>';
@@ -1771,6 +1780,7 @@ function buildSettings() {
   $('#prAdd').onclick = function () { var a = $('#prA').value.trim(), b = $('#prB').value.trim(); if (!a || !b) return toast('Fill both boxes.'); PRON.push([a, b]); store.set('pron', PRON); $('#prA').value = ''; $('#prB').value = ''; prList(); applyPronNow(); toast('Saved.', 1500); };
   $('#prList').onclick = function (e) { var r = e.target.closest('[data-pr]'); if (!r) return; PRON.splice(+r.dataset.pr, 1); store.set('pron', PRON); prList(); applyPronNow(); };
   (async function () { var t = ''; try { var est = await navigator.storage.estimate(); t = 'This app uses about ' + Math.round((est.usage || 0) / 1048576) + ' MB on this device (voices, offline files and your reading data).'; } catch (e) { t = 'Storage information is not available in this browser.'; } var n = $('#stoInfo'); if (n) n.textContent = t; })();
+  bindSeg('#segRep2', 'rep', repRender); $('#echo2').onchange = function (e) { S.echo = e.target.checked; save('echo'); repRender(); };
   $('#bkSave').onclick = backupSave; $('#bkLoad').onclick = function () { $('#bkFile').click(); }; $('#bkFile').onchange = function (e) { backupRestore(e.target.files[0]); e.target.value = ''; };
   $('#clrData').onclick = function () { if (!confirm('Clear all bookmarks, highlights, reading stats and the reading history? Downloaded voices are kept.')) return; saved = []; ST = { days: {} }; store.set('saved', saved); store.set('stats', ST); try { localStorage.removeItem('vachak.last'); localStorage.removeItem('vachak.prog'); PROG = {}; Object.keys(localStorage).forEach(function (k) { if (k.indexOf('vachak.pos.') === 0) localStorage.removeItem(k); }); } catch (e) {} renderSavedCount(); renderDay(); renderContinue(); applyHl(); updateBm(); buildSettings(); toast('Cleared.'); };
   $('#testV').onclick = async function () {
@@ -2283,7 +2293,7 @@ el.popBody.addEventListener('click', async function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.id === 'popTest') { sampleVoice(); return; }
   if (b.id === 'popMore') { closePop(); openPanel('settings'); return; }
-  var rpb = b.closest('#segRep'); if (rpb) { S.rep = b.dataset.v; save('rep'); buildPop(); toast(S.rep === '1' ? 'Repeat is off.' : S.rep === 'loop' ? 'Each line repeats until you move on.' : 'Each line is read ' + S.rep + ' times.', 2200); return; }
+  var rpb = b.closest('#segRep'); if (rpb) { repSet(b.dataset.v); buildPop(); return; }
   var sl = b.closest('#segSleep'); if (sl) { setSleep(b.dataset.v); buildPop(); return; }
   var r = b.closest('#segRate'); if (r) { el.rateSel.value = String(closestRate(+b.dataset.v)); el.rateSel.dispatchEvent(new Event('change')); Array.prototype.forEach.call(r.children, function (x) { x.setAttribute('aria-pressed', x === b); }); return; }
   var act = b.dataset.act; if (!act) return;
@@ -2296,7 +2306,7 @@ el.popBody.addEventListener('click', async function (e) {
   }
   selectPackVoice(kind, id);
 });
-el.popBody.addEventListener('change', function (e) { if (e.target.id === 'popEcho') { S.echo = e.target.checked; save('echo'); } if (e.target.id === 'popAuto') { S.auto = e.target.checked; save('auto'); el.autoAdv.checked = S.auto; } });
+el.popBody.addEventListener('change', function (e) { if (e.target.id === 'popEcho') { S.echo = e.target.checked; save('echo'); repRender(); } if (e.target.id === 'popAuto') { S.auto = e.target.checked; save('auto'); el.autoAdv.checked = S.auto; } });
 el.voiceBadge.onclick = openPop; el.tuneBtn.onclick = openPop;
 dragSheet(el.grabPop, el.pop, function () { closePop(); });
 
@@ -2734,6 +2744,17 @@ $('#shOv').addEventListener('click', async function (e) {
   }
 });
 el.shareBtn = $('#shareBtn'); el.shareBtn.onclick = shareOpen;
+
+/* ---------- learn by repeating: one button in the player, also in Settings ---------- */
+function repLabel() { return S.rep === '1' ? (S.echo ? 'Pause for me' : 'Repeat: off') : (S.rep === 'loop' ? 'Loop' : '×' + S.rep) + (S.echo ? ' + pause' : ''); }
+function repRender() { var t = $('#repTxt'); if (t) t.textContent = repLabel(); var b = $('#repBtn'); if (b) b.classList.toggle('on', S.rep !== '1' || S.echo); }
+function repSet(v) { S.rep = v; save('rep'); repRender(); toast(v === '1' ? 'Repeat is off.' : v === 'loop' ? 'Each line repeats until you move on.' : 'Each line is read ' + v + ' times.', 2200); }
+function repMenu() {
+  var cur = S.rep, mk = function (v, t) { return [(cur === v ? '✓ ' : '') + t, function () { repSet(v); }]; };
+  asOpen('Learn by repeating', [mk('1', 'Off: read each line once'), mk('2', 'Read each line 2 times'), mk('3', 'Read each line 3 times'), mk('5', 'Read each line 5 times'), mk('loop', 'Loop this line until I move on'),
+    [(S.echo ? '✓ ' : '') + 'Leave a pause for me to say it' + (S.echo ? ' (tap to turn off)' : ''), function () { S.echo = !S.echo; save('echo'); repRender(); toast(S.echo ? 'After each line there is a pause for you to repeat it.' : 'Pause turned off.', 2400); }], ['Close', function () {}]]);
+}
+$('#repBtn').onclick = repMenu; repRender();
 
 /* ---------- backup and restore (a file you keep; nothing leaves your device) ---------- */
 var BK_KEYS = /^(saved|stats|pron|prog|last|recent|rate|gap|lang|repair|font|mode|palette|ui|player|auto|lock|after|autoRemove|rep|echo|pos\.[\w:.\-]{1,120})$/;

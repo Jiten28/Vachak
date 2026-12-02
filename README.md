@@ -74,4 +74,4 @@ The stories on the shelf are original retellings written for this project. Pleas
 ## Step 5
 - Share a line as a picture: the share icon in the top bar makes a 1080x1350 card (Parchment / Night / Saffron) and shares or saves it. Made on the device; nothing is uploaded.
 - Backup: Settings > Backup saves bookmarks, highlights, progress, stats and pronunciation fixes to a .json file; Restore merges a file back in. PDFs are not included.
-- Learn by repeating: player menu (the sliders button) > Learn by repeating: read each line x2, x3, x5 or looped, with an optional pause so you can say it yourself.
+- Learn by repeating: the Repeat button in the player (also in Settings): read each line x2, x3, x5 or looped, with an optional pause so you can say it yourself.
