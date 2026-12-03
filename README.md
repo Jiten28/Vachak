@@ -39,7 +39,8 @@ One screen, four boxes. Each box opens its own shelf with generated covers (no i
 
 <div align="center">
 <img src="docs/img/home-desktop.png" width="720" alt="Home screen on a computer">
-</div>
+</div> 
+
 
 | Box | What is inside |
 |---|---|
