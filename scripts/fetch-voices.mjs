@@ -6,17 +6,19 @@ import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-// Pin the voice repository to one exact commit so a later change upstream cannot alter what you ship.
-// Find the hash on https://huggingface.co/rhasspy/piper-voices/commits/main, then set PIPER_VOICES_REV
-// (for example in the workflow's env) or replace 'main' below.
-const REV = process.env.PIPER_VOICES_REV || 'main';
-if (REV === 'main') console.warn('WARNING: PIPER_VOICES_REV is not set, so voices come from the moving "main" branch. Files are still checked against the repository checksums.');
+// The voice repository is pinned to one exact commit, so a later change upstream cannot alter what you ship.
+// To move to a newer version: take a hash from https://huggingface.co/rhasspy/piper-voices/commits/main,
+// check that .../resolve/<hash>/voices.json opens, then change PINNED below (and PIPER_REV in src/app.src.html).
+// PIPER_VOICES_REV in the environment overrides it for a one-off run.
+const PINNED = '670c4b326e8dfbdbbe6c14a9c5f56d4bb93dcd05';
+const REV = process.env.PIPER_VOICES_REV || PINNED;
+if (REV === 'main') console.warn('WARNING: using the moving "main" branch. Files are still checked against the repository checksums.');
 const HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/' + REV + '/';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'voices');
 const exists = (p) => access(p).then(() => true, () => false);
 
 const res0 = await fetch(HF + 'voices.json');
-if (!res0.ok) throw new Error('voices.json -> ' + res0.status);
+if (!res0.ok) throw new Error('voices.json -> ' + res0.status + ' at revision ' + REV + '. Check that the pinned hash exists on huggingface.co/rhasspy/piper-voices.');
 const all = await res0.json();
 const ok = (k) => all[k] && !['x_low', 'low'].includes(all[k].quality);
 let want = (process.env.VOICES || '').split(',').map((s) => s.trim()).filter(Boolean);

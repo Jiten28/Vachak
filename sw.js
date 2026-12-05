@@ -3,7 +3,7 @@
      gets a fresh cache automatically and old caches are deleted.
    - Voice files (voices/, vendor/piper/) are cached by the app itself in "vachak-voices-v1";
      this worker only serves them from there when present, so nothing is stored twice. */
-const VERSION = 'fc04848e1e51';
+const VERSION = '13b94515d3f2';
 const SHELL = 'vachak-shell-' + VERSION;
 const PRECACHE = [
  "./",

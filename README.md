@@ -39,8 +39,7 @@ One screen, four boxes. Each box opens its own shelf with generated covers (no i
 
 <div align="center">
 <img src="docs/img/home-desktop.png" width="720" alt="Home screen on a computer">
-</div> 
-
+</div>
 
 | Box | What is inside |
 |---|---|
@@ -176,7 +175,7 @@ Stories live in `src/stories.py`, `src/stories_long.py`, `src/stories_night.py`,
 - **Nothing leaves your device.** The app sends no text, no files and no analytics anywhere. The only network requests are the optional voice downloads from Hugging Face (no key, no personal data).
 - A strict **Content-Security-Policy** (script hashes, no `eval`, no third-party scripts) is built into `index.html` by `src/build.py`. `vercel.json` and `_headers` add real response headers (`frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`); an in-page frame check remains as a fallback for hosts that cannot set headers.
 - PDFs are parsed with PDF.js 6.5 (loaded only when you open one) with `isEvalSupported: false`, XFA off and an image-size cap. Files must start with a PDF header and be under 400 MB. All PDF text is HTML-escaped before display.
-- Voice downloads are verified against the checksums published with the voice list. Set `PIPER_VOICES_REV` to a commit hash from the piper-voices repository to pin them to an exact version. GitHub Actions in the deploy workflow are pinned to commit hashes.
+- **Voice downloads are pinned** to one exact commit of the piper-voices repository (`670c4b3…`, both in `scripts/fetch-voices.mjs` and as `PIPER_REV` in `src/app.src.html`), and are verified against the checksums published with that version's voice list. To move to a newer version: pick a hash from the repository's commit list, check that `https://huggingface.co/rhasspy/piper-voices/resolve/<hash>/voices.json` opens, change the two constants, rebuild and test a download. If the pinned list ever cannot be read, the app falls back to the live branch so users are never left without voices. GitHub Actions in the deploy workflow are pinned to commit hashes.
 - Backup files are validated on restore: only known keys are accepted, values are type-checked and size-limited.
 
 ## Notes and limits
